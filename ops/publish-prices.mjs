@@ -9,6 +9,7 @@ import { connect, key, load, now, read, send, sleep, usd } from './lib.mjs';
 
 const EVERY = 300;
 const SESSIONS_AHEAD = 10;
+const LEDGER_LAG = 12;
 
 async function latest(ticker) {
   const url = `https://query1.finance.yahoo.com/v8/finance/chart/${ticker}?interval=1m&range=1d`;
@@ -39,6 +40,8 @@ async function publishAll(guard, stocks) {
       const quote = await latest(ticker);
       const feed = await read(guard, 'feed', { asset: token });
       if (quote.time <= Number(feed.time) || quote.time <= Number(feed.pending_time)) continue;
+      // The ledger's clock runs a few seconds behind, and the contract refuses prices from its future.
+      await sleep(Math.max(0, quote.time + LEDGER_LAG - now()));
       const { hash, result } = await send(guard, 'publish', {
         asset: token,
         price: usd(quote.price),

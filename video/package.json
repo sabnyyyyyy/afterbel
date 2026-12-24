@@ -1,0 +1,25 @@
+{
+  "name": "afterbell-video",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sound": "node sound.mjs",
+    "voice": "node voice.mjs",
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts Demo out/afterbell-demo.mp4"
+  },
+  "dependencies": {
+    "@fontsource-variable/libre-franklin": "5.3.1",
+    "@remotion/cli": "4.0.551",
+    "@remotion/fonts": "4.0.551",
+    "@remotion/media": "4.0.551",
+    "kokoro-js": "1.2.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.551"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "typescript": "5.9.3"
+  }
+}

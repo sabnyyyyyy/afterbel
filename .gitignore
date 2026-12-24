@@ -13,3 +13,8 @@ next-env.d.ts
 *.tsbuildinfo
 design/renders/
 logs/
+video/public/film/
+video/public/clips/
+video/out/
+video/public/sound/
+video/public/voice/

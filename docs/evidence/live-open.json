@@ -1,0 +1,61 @@
+{
+  "network": "testnet",
+  "prices": "Yahoo Finance quotes, one publisher",
+  "borrower": "GCQQNY54FWPL222OFNNAYLNPVP4K3HWERMU6BRKWW6DOP5PEGU2NWKEL",
+  "log": [
+    {
+      "step": "TSLA 397.90 from 2026-12-24T14:31:20.000Z, market open",
+      "at": "2026-12-24T14:31:46.000Z"
+    },
+    {
+      "step": "get test TSLA",
+      "at": "2026-12-24T14:31:56.000Z",
+      "hash": "b28985d9e9b2c1c417a8d4124ff68fbbd1b72923ff8f26141263b400c4ed7a5a"
+    },
+    {
+      "step": "get test dollars",
+      "at": "2026-12-24T14:32:01.000Z",
+      "hash": "64818f31b00ebe7fb1152f7005bb6beaf684eb10e9473efb5ffd116dd0bc0085"
+    },
+    {
+      "step": "refused: borrowing above the open-market limit",
+      "at": "2026-12-24T14:32:02.000Z",
+      "contractError": 9
+    },
+    {
+      "step": "borrow 317.21 against 2 shares",
+      "at": "2026-12-24T14:32:06.000Z",
+      "hash": "305d6ed9f57aa44b24828ddef623687d20c1ec64f22da88d480fb84f0cafdbe7"
+    },
+    {
+      "step": "add 1 share",
+      "at": "2026-12-24T14:32:12.000Z",
+      "hash": "7120e65cc5fa550b9ee6394484d71dc45415c3e34374328a8df9f4a7e92259d9"
+    },
+    {
+      "step": "repay 100",
+      "at": "2026-12-24T14:32:16.000Z",
+      "hash": "17b786cec0a58e79beae9571e5d7df79a1609ebcd448942b09569b1ca919bed8"
+    },
+    {
+      "step": "repay the rest",
+      "at": "2026-12-24T14:32:21.000Z",
+      "hash": "378b7635b9bf1a9234951382c68e23aa991776f83be79dae6115ed56eee5a366"
+    },
+    {
+      "step": "buy TSLA for 100",
+      "at": "2026-12-24T14:32:27.000Z",
+      "hash": "0f618776a3f0ef360efc2b66233eadb7f432da64c7dc9dadddd44cba232ffbe2"
+    },
+    {
+      "step": "sell 0.2 TSLA",
+      "at": "2026-12-24T14:32:31.000Z",
+      "hash": "f65dd5b7e49ddcc20774ff079a2bf8aaef0e89ca3bf824b444cfb0a4be373a67"
+    },
+    {
+      "step": "borrow 250 against 2 shares, left open over the closure",
+      "at": "2026-12-24T14:32:36.000Z",
+      "hash": "17dc6e8732f0f1bd556fb3b90e5cd32ef3a58a86818d88a4c9c93caa87593401"
+    }
+  ]
+}

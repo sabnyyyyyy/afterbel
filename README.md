@@ -10,7 +10,7 @@
 Fixed-term loans against tokenized US stocks on Stellar.<br>
 While the US market is closed, your loan cannot be liquidated.
 
-[The problem](#the-problem) · [The solution](#the-solution) · [User flow](#user-flow) · [Website guide](#website-guide) · [Proof on testnet](#proof-on-testnet) · [Run it](#run-it)
+**[Open the app](https://www.afterbell.web.id/app)** · [The problem](#the-problem) · [The solution](#the-solution) · [User flow](#user-flow) · [Website guide](#website-guide) · [Proof on testnet](#proof-on-testnet) · [Run it](#run-it)
 
 <img src="docs/images/landing.webp" alt="The Afterbell landing page: a stock exchange at night, with the market status under it" width="860">
 
@@ -143,7 +143,7 @@ Add `?address=G…` to any app page to look at an account without a wallet.
 
 ### Try it step by step
 
-1. Start the website as shown in [Run it](#run-it), then open http://localhost:3100/app.
+1. Open https://www.afterbell.web.id/app, or start the website yourself as shown in [Run it](#run-it).
 2. Choose **Connect wallet**. Use Varial (formerly Freighter) set to testnet, or MetaMask.
 3. Under **Test funds**, get testnet XLM, then test dollars, then TSLA shares.
 4. Open **Borrow**, enter shares and dollars, and sign.
@@ -192,6 +192,8 @@ The contracts are written in Rust with `soroban-sdk` 28 and OpenZeppelin's Stell
 
 | What | Result |
 |---|---|
+| A loan at a real TSLA price from a MetaMask wallet: 2 test shares in, 250 test dollars out, repaid 85 seconds later | [Borrow](https://stellar.expert/explorer/testnet/tx/e83c3ce28c7386d4c3e67c41742d825e12a567f0b3cde6979a13ff74620d5c35), [repay](https://stellar.expert/explorer/testnet/tx/84891eb930f15e4c83f336768e0611da486ad45eacad6610ef74eee778a93b33) |
+| The full loan test at a real TSLA price, from a script | [Borrow](https://stellar.expert/explorer/testnet/tx/305d6ed9f57aa44b24828ddef623687d20c1ec64f22da88d480fb84f0cafdbe7), [repay](https://stellar.expert/explorer/testnet/tx/378b7635b9bf1a9234951382c68e23aa991776f83be79dae6115ed56eee5a366) |
 | First transactions from a real MetaMask wallet | [Test dollars](https://stellar.expert/explorer/testnet/tx/457802f1a92267769a6753ad69b71daf0907d004c6a630b69a871e36f3983b2e), [TSLA test shares](https://stellar.expert/explorer/testnet/tx/caacc615963982035c99ffa9d2092bed17f2dd80e330211777c209f0ce33cc8b) |
 | Margin call, then a fix with more shares (simulated prices) | [Call](https://stellar.expert/explorer/testnet/tx/5501468d08281ecaa2187de61327c923d1944d522ae524f4e0279615e6a02c18), [fix](https://stellar.expert/explorer/testnet/tx/6aeba080f89ddd928944d1a73ee93c3fc36fc41f749b3f2fe8f4274e8b8306f3) |
 | Partial liquidation; the borrower keeps 38.49 of 60 shares (simulated prices) | [Liquidation](https://stellar.expert/explorer/testnet/tx/2450b50f4f2738e3bcebc436edf44c209460c456802a9d99faf6eb98d833075a) |
@@ -207,8 +209,8 @@ Every transaction, including the refused ones, is in [the test record](docs/tran
 | Stocks and dollars | Test tokens from a faucet. They are not stock and carry no rights |
 | Stock prices | Real quotes from an unofficial Yahoo Finance endpoint, published by one key we control |
 | Margin calls and liquidations | Real transactions, on a **separate copy with simulated prices** and shorter times |
-| Loan with real stock prices | **Not tested yet.** The deployed contracts are ready; it needs an open US market |
-| Real wallet | MetaMask has connected and received test funds. A loan signed in a real wallet is **not tested yet** |
+| Loan with real stock prices | Tested on 24 December 2026 while the US market was open: borrow, add shares, repay, buy and sell |
+| Real wallet | A loan was opened and repaid with MetaMask on the live website. Other wallets are **not tested yet** |
 
 Known limits:
 

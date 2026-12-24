@@ -630,4 +630,5 @@ scene.render.image_settings.file_format = "PNG"
 import os
 
 scene.render.filepath = os.path.abspath(OUT)
-bpy.ops.render.render(write_still=True)
+if OUT != "none":  # design/film.py builds the scene and renders its own frames
+    bpy.ops.render.render(write_still=True)

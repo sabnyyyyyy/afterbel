@@ -1,0 +1,22 @@
+{
+  "closes": "At four P.M. in New York, the stock market closes. Loans on a blockchain never do.",
+  "week": "Stocks trade for about thirty-two hours a week. In all the other hours, a loan can still be liquidated, with no open market to check the price.",
+  "name": "Afterbell makes loans that keep market hours.",
+  "connect": "This is the real website, running on Stellar testnet.",
+  "shares": "First, get some test shares.",
+  "form": "Lock your shares, and choose how much to borrow. You see the fee, the due date, and the prices that would put your loan at risk.",
+  "sign": "One signature. Shares go in, dollars come out.",
+  "repay": "Repay whenever you like, and all your shares come back.",
+  "trade": "You can also buy and sell test shares.",
+  "lend": "Or lend dollars, and earn the fees that borrowers pay.",
+  "wallet": "Here is the same loan on the live website, with a MetaMask wallet.",
+  "approve": "You approve the contract call yourself.",
+  "back": "Paid back a minute later, and the shares return.",
+  "example": "If the price falls, a margin call normally gives you at least twenty-four hours. And the trading clock stops when the market closes.",
+  "friday": "So a call on Friday afternoon runs until Monday.",
+  "falls": "Here, with simulated prices, the stock drops by more than a quarter.",
+  "call": "A margin call starts. Adding shares fixes it.",
+  "healthy": "The loan is healthy again.",
+  "proof": "And that first loan is public. Anyone can check it.",
+  "ending": "Borrow against your stocks. Sleep when the market does."
+}

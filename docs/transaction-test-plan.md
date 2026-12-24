@@ -95,14 +95,45 @@ Dua penolakan juga diperiksa: meminta token uji lagi sebelum satu jam, dan memin
 
 Keeper juga diuji menjual saham hasil likuidasi: [8696393b1f…](https://stellar.expert/explorer/testnet/tx/8696393b1f028b50039bb9f28ad95b8ca4baf1113e1c10acb33d07a803520e5a), 86,63 saham menjadi 3.817,38 dolar uji (harga simulasi).
 
+## Harga saham asli, bursa buka: `node ops/live-flow.mjs open`
+
+24 Des 2026, 21:31 WIB, salinan `live`, TSLA $397,905. Semua lolos, dan kesembilan hash dicek ulang ke Horizon. Meminjam di atas batas juga ditolak seperti seharusnya.
+
+| Langkah | Bukti |
+|---|---|
+| get test TSLA | [b28985d9e9…](https://stellar.expert/explorer/testnet/tx/b28985d9e9b2c1c417a8d4124ff68fbbd1b72923ff8f26141263b400c4ed7a5a) |
+| get test dollars | [64818f31b0…](https://stellar.expert/explorer/testnet/tx/64818f31b00ebe7fb1152f7005bb6beaf684eb10e9473efb5ffd116dd0bc0085) |
+| borrow 317.21 against 2 shares | [305d6ed9f5…](https://stellar.expert/explorer/testnet/tx/305d6ed9f57aa44b24828ddef623687d20c1ec64f22da88d480fb84f0cafdbe7) |
+| add 1 share | [7120e65cc5…](https://stellar.expert/explorer/testnet/tx/7120e65cc5fa550b9ee6394484d71dc45415c3e34374328a8df9f4a7e92259d9) |
+| repay 100 | [17b786cec0…](https://stellar.expert/explorer/testnet/tx/17b786cec0a58e79beae9571e5d7df79a1609ebcd448942b09569b1ca919bed8) |
+| repay the rest | [378b7635b9…](https://stellar.expert/explorer/testnet/tx/378b7635b9bf1a9234951382c68e23aa991776f83be79dae6115ed56eee5a366) |
+| buy TSLA for 100 | [0f618776a3…](https://stellar.expert/explorer/testnet/tx/0f618776a3f0ef360efc2b66233eadb7f432da64c7dc9dadddd44cba232ffbe2) |
+| sell 0.2 TSLA | [f65dd5b7e4…](https://stellar.expert/explorer/testnet/tx/f65dd5b7e49ddcc20774ff079a2bf8aaef0e89ca3bf824b444cfb0a4be373a67) |
+| borrow 250 against 2 shares, left open over the closure | [17dc6e8732…](https://stellar.expert/explorer/testnet/tx/17dc6e8732f0f1bd556fb3b90e5cd32ef3a58a86818d88a4c9c93caa87593401) |
+
+Rekaman demo mengulang alurnya di website dengan wallet pengganti:
+
+| Pesan di website | Bukti |
+|---|---|
+| You received test dollars | [4bbb897601…](https://stellar.expert/explorer/testnet/tx/4bbb8976017991d546498febf806e6aea13cc4a553b852e401e8c3b21296cdb3) |
+| You received TSLA shares | [aaf210c542…](https://stellar.expert/explorer/testnet/tx/aaf210c542d34ed333477107284180bced636cd7b6e210d7d90ee9043f2dec85) |
+| You borrowed $250.00 | [791d943e1f…](https://stellar.expert/explorer/testnet/tx/791d943e1f4d36ed7175892865f71fbadad981e4fff3cb54c8d34d3efe9e81d3) |
+| Loan repaid. Your shares are back | [b5be5e2ed1…](https://stellar.expert/explorer/testnet/tx/b5be5e2ed1a24b0ff11b62add832887c0287a4d4d90e3b96ce5d07827ca0165d) |
+| You bought TSLA shares | [725eca3554…](https://stellar.expert/explorer/testnet/tx/725eca3554057a468369259b2634499fb1a37d0c3f4a93d9b252888de0ab0948) |
+| You deposited $1,000.00 | [9ca5093887…](https://stellar.expert/explorer/testnet/tx/9ca5093887aeb11d0350ecc76d667c53de524a0fb9da85cb98aad272abafe6e3) |
+
 ## Wallet sungguhan: MetaMask di Edge
 
-24 Des 2026, dijalankan pengguna di website dengan salinan `live`.
+24 Des 2026, dijalankan pengguna di website dengan salinan `live`. Pinjaman dan pelunasannya dilakukan di https://www.afterbell.web.id dengan harga TSLA asli.
 
 | Langkah | Bukti |
 |---|---|
 | Ambil 5.000 dolar uji | [457802f1a9…](https://stellar.expert/explorer/testnet/tx/457802f1a92267769a6753ad69b71daf0907d004c6a630b69a871e36f3983b2e) |
 | Ambil 5 saham TSLA uji | [caacc61596…](https://stellar.expert/explorer/testnet/tx/caacc615963982035c99ffa9d2092bed17f2dd80e330211777c209f0ce33cc8b) |
+| Ambil 5.000 dolar uji lagi | [1533327921…](https://stellar.expert/explorer/testnet/tx/1533327921046a3f0d86fe1819f6f1573f89a678a8f58eaee7004a95b183b418) |
+| Ambil 5 saham TSLA uji lagi | [168159b1f2…](https://stellar.expert/explorer/testnet/tx/168159b1f20eeebc85f409200c109ff1ce6ede0d3d0024176db1f257705d6392) |
+| Pinjam 250 dengan jaminan 2 TSLA, 7 hari | [e83c3ce28c…](https://stellar.expert/explorer/testnet/tx/e83c3ce28c7386d4c3e67c41742d825e12a567f0b3cde6979a13ff74620d5c35) |
+| Lunasi, saham kembali | [84891eb930…](https://stellar.expert/explorer/testnet/tx/84891eb930f15e4c83f336768e0611da486ad45eacad6610ef74eee778a93b33) |
 
 MetaMask bawaan menolak testnet ([laporan terbuka](https://github.com/MetaMask/connect-stellar/issues/19)), jadi website memakai Stellar Snap ([web/lib/metamask.ts](../web/lib/metamask.ts)). Sebelumnya jalur ini diuji dengan MetaMask pengganti: [1aa11e4add…](https://stellar.expert/explorer/testnet/tx/1aa11e4add54cb9658a1fe2169e01435945d2cf58ff3bbb847b35a20c1285742).
 
@@ -110,7 +141,7 @@ MetaMask bawaan menolak testnet ([laporan terbuka](https://github.com/MetaMask/c
 
 | Uji | Alasan |
 |---|---|
-| Pinjam sampai lunas dengan wallet sungguhan | Menunggu harga asli, mulai 24 Des 21:30 WIB. Sambung dan faucet sudah lolos, lihat di atas |
+| Wallet selain MetaMask | Belum ada yang dicoba dengan tanda tangan sungguhan |
 | Bitget | Tidak terdeteksi di Edge pengguna; dokumentasi dukungan testnet-nya tidak ditemukan |
-| Pinjam dan lunasi dengan harga saham asli | `ops/live-flow.mjs open` menunggu bursa buka 24 Des 21:30 WIB, `closed` menunggu tutup 25 Des 01:00 WIB |
+| Aturan saat bursa tutup dengan harga asli | `ops/live-flow.mjs closed` menunggu bursa tutup 25 Des 01:00 WIB |
 | Margin call asli yang melewati malam atau akhir pekan | Butuh waktu nyata; logikanya diuji di unit test |
