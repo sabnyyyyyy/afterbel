@@ -12,3 +12,4 @@ target-wasm/
 next-env.d.ts
 *.tsbuildinfo
 design/renders/
+logs/

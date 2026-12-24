@@ -1,7 +1,7 @@
 // Draws the Afterbell logo. Every shape is defined here; no font is used.
 //   node design/logo.mjs
-// Writes web/components/logo-shapes.ts, web/app/icon.svg and a picture in design/renders.
-import { writeFileSync } from 'node:fs';
+// Writes web/components/logo-shapes.ts, web/app/icon.svg, docs/images/logo-*.svg and a picture in design/renders.
+import { mkdirSync, writeFileSync } from 'node:fs';
 import sharp from 'sharp';
 import { fileURLToPath } from 'node:url';
 
@@ -75,6 +75,15 @@ export const LOGO = {
 );
 const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><rect width="160" height="160" rx="34" fill="#12372a"/><g transform="translate(14.400 17.500) scale(1.250)"><path fill="#fff" d="${MARK.ink}"/><path fill="#d9a441" d="${MARK.sun}"/></g></svg>`;
 writeFileSync(file('web/app/icon.svg'), `${icon}\n`);
+
+// For the README, on GitHub's light and dark pages.
+mkdirSync(file('docs/images'), { recursive: true });
+for (const [name, color, sun] of [['light', '#12372a', '#b07a1e'], ['dark', '#ffffff', '#d9a441']]) {
+  writeFileSync(
+    file(`docs/images/logo-${name}.svg`),
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="3 -1 ${n(width - 2)} 102" role="img" aria-label="Afterbell"><path fill="${color}" d="${ink}"/><path fill="${sun}" d="${MARK.sun}"/></svg>\n`,
+  );
+}
 
 // A picture to judge the result by.
 const draw = (x, y, k, color, sun) => `<g transform="translate(${x} ${y}) scale(${k})"><path fill="${color}" d="${ink}"/><path fill="${sun}" d="${MARK.sun}"/></g>`;

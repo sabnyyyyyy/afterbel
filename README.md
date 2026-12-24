@@ -1,52 +1,242 @@
-# Afterbell
+<div align="center">
 
-Borrow test dollars against tokenized US stocks for a fixed term. While the US market is closed, a loan can always be repaid or topped up, and it cannot be liquidated.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg">
+  <img src="docs/images/logo-light.svg" alt="Afterbell" width="420">
+</picture>
 
-**Status, 24 December 2026:** contracts, scripts and website work on testnet. Every button is tested in a browser with a stand-in wallet; a real MetaMask wallet has signed the first transactions, but not a loan yet. Not audited.
+### Borrow against your stocks. Sleep when the market does.
+
+Fixed-term loans against tokenized US stocks on Stellar.<br>
+While the US market is closed, your loan cannot be liquidated.
+
+[The problem](#the-problem) · [The solution](#the-solution) · [User flow](#user-flow) · [Website guide](#website-guide) · [Proof on testnet](#proof-on-testnet) · [Run it](#run-it)
+
+<img src="docs/images/landing.webp" alt="The Afterbell landing page: a stock exchange at night, with the market status under it" width="860">
+
+</div>
+
+> **Status, 24 December 2026.** Runs on Stellar **testnet** with test tokens that are worth nothing. Built for Stellar Hacks: Full Orbit. Not audited. See [what is real and what is not](#what-is-real-and-what-is-not).
+
+## What it is
+
+Afterbell lets someone who holds tokenized stock get dollars without selling it. They lock shares in a contract, receive dollars from a shared pool, and get the shares back when they repay.
+
+It has three parts that work together:
+
+- **Loans** for 7 or 30 days, with the fee known up front.
+- **A lending pool** where others deposit dollars and earn the fees.
+- **A trading desk** to buy and sell the test shares, settled on Stellar in one transaction. A borrower can also sell just enough shares to close a loan.
 
 ## The problem
 
-Stocks trade about 6.5 hours a day. Loans on a blockchain run all day. A borrower can be liquidated on a Sunday, when there is no market in which to check the price or sell a share.
+US stocks trade about [32.5 of the 168 hours in a week](https://www.redstone.finance/research/tokenized-stocks-2026/). Loans on a blockchain run through all 168.
 
-## How a loan works
+That gap hurts everyone:
 
-1. Deposit test stock, borrow test dollars for 7 or 30 days. The fee is known up front.
-2. If the loan gets too close to its limit, anyone can start a margin call. The borrower gets 24 hours, of which at least 2 must be market hours, to repay or add shares.
-3. If nothing happens, a liquidator repays only enough to make the loan healthy again. The rest of the shares stay with the borrower.
-4. In a steep fall the cure period is skipped, but only while the market is open and the price is fresh.
+- **Borrowers** can be liquidated on a Sunday, when there is no market in which to check the price, and at a moment when they cannot sell a share to fix it.
+- **Lenders** depend on a price that may be days old. Pools that insist on fresh prices, such as Blend v2, which [refuses prices older than 24 hours](https://github.com/blend-capital/blend-contracts-v2/blob/main/pool/src/pool/pool.rs), would stop every weekend if they were fed raw stock prices.
+- **The assets sit idle.** About [$3.17 billion of tokenized stock exists across chains, and only about 2.6% of it is used as collateral](https://www.redstone.finance/research/tokenized-stocks-2026/) (RedStone, 28 September 2026).
 
-Lenders fund a shared pool and earn 80% of the fees. The other 20% is a reserve that absorbs losses first.
+## The solution
 
-## What is real and what is a stand-in
+Afterbell makes the stock market's opening hours part of the loan contract.
+
+| When | What the contract does |
+|---|---|
+| Market open, price fresh | Lends up to 40% of value on TSLA, 50% on AAPL, 60% on SPY |
+| Market closed | Lends less: 28%, 35% and 45%. **No margin calls and no liquidations** |
+| A loan gets too close to its limit | A margin call gives the borrower at least 24 hours, and at least 2 of them must be trading hours |
+| Time runs out | Only enough is repaid to make the loan healthy again. The other shares stay with the borrower |
+| Any time, with or without a price | Repaying and adding shares always work |
+
+A margin call on Friday afternoon therefore lasts until Monday morning. The weekend cannot use up the borrower's chance.
+
+<div align="center">
+<img src="docs/images/margin-call.webp" alt="A margin call on Friday at 3 PM lasts until Monday at 10:30 AM New York time" width="760">
+</div>
+
+## What is new
+
+1. **A margin call that knows the trading calendar.** The contract counts seconds of open market, not only seconds. Closing time stops the clock.
+2. **Closed means closed.** Liquidation needs an open market and a fresh price. This is enforced in the contract, not in the website.
+3. **Waiting does not shrink your collateral.** The last closing price counts in full over a closure, for up to five days. The risk is covered by lending less while the market is closed.
+4. **Sudden prices are held, not trusted.** A jump of more than 10% waits for a second observation at least 60 seconds later. New loans and liquidations stop until then. The contract never stores a made-up price in between.
+5. **Sell just enough.** A borrower can close a loan in one transaction by selling only the shares that cover the debt.
+6. **Terms cannot change under you.** Each loan carries its own copy of the risk limits. The contracts have no upgrade function, and the admin cannot stop repayments.
+
+There is one exception to the 24 hours. In a steep fall, a loan past its hard limit (70% on TSLA) can be liquidated without the waiting time, but still only while the market is open and the price is fresh.
+
+## User flow
+
+### Borrowing
+
+```mermaid
+flowchart TD
+  A[Connect a wallet on testnet] --> B[Get test dollars and test shares]
+  B --> C[Choose stock, shares and 7 or 30 days]
+  C --> D{Usable price and<br>enough shares?}
+  D -- no --> C
+  D -- yes --> E[Sign once:<br>shares go in, dollars come out]
+  E --> F{Close the loan}
+  F -- repay dollars --> G[All shares come back]
+  F -- sell just enough --> H[Debt is paid,<br>the other shares come back]
+```
+
+### When the price falls
+
+```mermaid
+flowchart TD
+  A[Loan passes its limit, or is overdue] --> B[Anyone starts a margin call<br>while the market is open]
+  B --> C{Fixed in time?}
+  C -- repay, add shares,<br>or the price recovers --> D[The margin call ends]
+  C -- 24 hours and 2 trading<br>hours have passed --> E[Liquidation, market open only]
+  E -- too close to the limit --> F[Part of the loan is repaid,<br>the rest continues]
+  E -- overdue --> G[The debt is closed,<br>remaining shares go back]
+```
+
+An overdue loan can only be fixed by repaying it in full.
+
+### An example
+
+You lock 2 TSLA shares worth $788.04 and borrow $200 for 7 days.
+
+| Step | Amount |
+|---|---|
+| You receive | $200.00 |
+| Fee for 7 days (0.25%) | $0.50 |
+| You repay at the end | $200.50 |
+| A margin call can start if TSLA falls to | $182.27, which is 54% lower |
+
+Of the fee, 80% goes to lenders and 20% to a reserve that absorbs losses first.
+
+## Website guide
+
+| Page | Path | What you do there |
+|---|---|---|
+| Landing | `/` | Estimate a loan and see how a margin call plays out over a weekend |
+| Overview | `/app` | See debt, shares, trading hours for the next 7 days, and the most urgent thing to do |
+| Borrow | `/app/borrow` | Open a loan. Shows the fee, due date, and the prices that would cause trouble |
+| Loans | `/app/loans` | Repay, add shares, take shares out, or sell to close |
+| Trade | `/app/trade` | Buy or sell test shares |
+| Lend | `/app/lend` | Deposit dollars in the pool or withdraw them |
+
+Add `?address=G…` to any app page to look at an account without a wallet.
+
+**Overview**
+
+<img src="docs/images/overview.webp" alt="Overview page with debt, shares, trading hours and stock prices" width="860">
+
+**Borrow.** Without a usable price the page says so, and the contract refuses the loan.
+
+<img src="docs/images/borrow.webp" alt="Borrow page with the loan's fee, due date and price limits" width="860">
+
+**Trade and Lend**
+
+| Trade | Lend |
+|---|---|
+| <img src="docs/images/trade.webp" alt="Trade page"> | <img src="docs/images/lend.webp" alt="Lend page"> |
+
+**On a phone**
+
+<img src="docs/images/landing-phone.webp" alt="Landing page on a phone" width="260"> <img src="docs/images/borrow-phone.webp" alt="Borrow page on a phone" width="260">
+
+### Try it step by step
+
+1. Start the website as shown in [Run it](#run-it), then open http://localhost:3100/app.
+2. Choose **Connect wallet**. Use Varial (formerly Freighter) set to testnet, or MetaMask.
+3. Under **Test funds**, get testnet XLM, then test dollars, then TSLA shares.
+4. Open **Borrow**, enter shares and dollars, and sign.
+5. Open **Loans** and choose **Max**, then **Repay**. Your shares come back.
+
+New loans need a stock price from the current or last session. Repaying does not.
+
+**MetaMask:** its built-in Stellar support [refuses testnet](https://github.com/MetaMask/connect-stellar/issues/19), so the website asks to add the [Stellar Snap](https://snaps.metamask.io/snap/npm/stellar-snap/), made by a third party. The Snap has its own Stellar address. Use it for test funds only.
+
+### When something goes wrong
+
+| What happens | What the website does |
+|---|---|
+| You decline in the wallet | Says that nothing was sent |
+| The wallet signs for another account or network | Refuses the signature before sending it |
+| Stellar is slow to confirm | Asks you to check your loans before trying again, with a link to the transaction |
+| There is no fresh price | Turns off new loans and trades. Repaying still works |
+| The pool is short of cash | Says how much a lender can withdraw now |
+
+## How it is built
+
+```mermaid
+flowchart LR
+  Y[Yahoo Finance quotes] --> P[Price publisher]
+  P -- signs --> G[price-guard]
+  K[Keeper] -- margin calls,<br>liquidations --> L[loan-book]
+  W[Website and wallet] --> L
+  W --> D[stock-desk]
+  L --> G
+  D --> G
+  L -- sell to repay --> D
+  L --- T[test-asset:<br>dollars and shares]
+  D --- T
+```
+
+| Contract | Job | Testnet address |
+|---|---|---|
+| `loan-book` | Pool, loans, margin calls, liquidations | [`CCDM3KQ7…E7P54`](https://stellar.expert/explorer/testnet/contract/CCDM3KQ7AOIKLWDQD6MGYMGJDXW5YKT3IXX4DZZAZN4SQH2A2VAE7P54) |
+| `price-guard` | Prices, their age, the market calendar, the trading clock | [`CDFN7UYN…S6L2I`](https://stellar.expert/explorer/testnet/contract/CDFN7UYNKTDSPONUJNFYHMBOYSRGVGJ3BWTC53OANXC7NNI43H6S6L2I) |
+| `stock-desk` | Buys and sells test shares | [`CD756F5G…7ETFN`](https://stellar.expert/explorer/testnet/contract/CD756F5GAWO63AUFF4MCJ4JRBZVNYDKYIM3ENTU5KFKGMXLOB227ETFN) |
+| `test-asset` | Test dollars and shares, with a faucet | [All addresses](docs/deployment.md) |
+
+The contracts are written in Rust with `soroban-sdk` 28 and OpenZeppelin's Stellar token library. The website uses Next.js 16, the Stellar SDK and Stellar Wallets Kit. The street in the hero was modelled and rendered in Blender by [`design/hero.py`](design/hero.py), then animated in the browser.
+
+## Proof on testnet
+
+| What | Result |
+|---|---|
+| First transactions from a real MetaMask wallet | [Test dollars](https://stellar.expert/explorer/testnet/tx/457802f1a92267769a6753ad69b71daf0907d004c6a630b69a871e36f3983b2e), [TSLA test shares](https://stellar.expert/explorer/testnet/tx/caacc615963982035c99ffa9d2092bed17f2dd80e330211777c209f0ce33cc8b) |
+| Margin call, then a fix with more shares (simulated prices) | [Call](https://stellar.expert/explorer/testnet/tx/5501468d08281ecaa2187de61327c923d1944d522ae524f4e0279615e6a02c18), [fix](https://stellar.expert/explorer/testnet/tx/6aeba080f89ddd928944d1a73ee93c3fc36fc41f749b3f2fe8f4274e8b8306f3) |
+| Partial liquidation; the borrower keeps 38.49 of 60 shares (simulated prices) | [Liquidation](https://stellar.expert/explorer/testnet/tx/2450b50f4f2738e3bcebc436edf44c209460c456802a9d99faf6eb98d833075a) |
+| A sudden price is held (simulated prices) | [Held price](https://stellar.expert/explorer/testnet/tx/6fd5973df9ed56dc7e995b699467d79e1d1748ef715175fb707fb6c8d29d04c1) |
+
+Every transaction, including the refused ones, is in [the test record](docs/transaction-test-plan.md).
+
+## What is real and what is not
 
 | Part | State |
 |---|---|
 | Contracts and transactions | Real, on Stellar testnet |
-| Stocks and dollars | Test tokens from a faucet, worth nothing |
-| Stock prices | Real quotes from Yahoo Finance, published by one key we control |
-| Margin call and liquidation evidence | Real transactions on a **separate deployment with simulated prices** |
-| Website | Reads live testnet data. Its buttons are tested on testnet with a stand-in wallet and simulated prices. With a real wallet, only getting test funds is tested so far |
-| Hero scene | Rendered in Blender from `design/hero.py`, animated by `web/components/hero-motion.ts` |
+| Stocks and dollars | Test tokens from a faucet. They are not stock and carry no rights |
+| Stock prices | Real quotes from an unofficial Yahoo Finance endpoint, published by one key we control |
+| Margin calls and liquidations | Real transactions, on a **separate copy with simulated prices** and shorter times |
+| Loan with real stock prices | **Not tested yet.** The deployed contracts are ready; it needs an open US market |
+| Real wallet | MetaMask has connected and received test funds. A loan signed in a real wallet is **not tested yet** |
+
+Known limits:
+
+- One publisher and one admin key are only acceptable on testnet. A wrong price from the publisher could hurt users.
+- Loan limits and fees are our assumptions. They are not calibrated on price history.
+- If a stock falls faster than loans can be reduced, the reserve pays first and lenders share the rest of the loss.
+- The price publisher and the keeper run on our own computer.
 
 ## Run it
 
-Needs Rust 1.95 with `wasm32v1-none`, Stellar CLI 30 and Node 22.12 or newer.
+Needs Node 22.12 or newer. This starts the website against the contracts already on testnet, at http://localhost:3100:
 
 ```sh
 npm install
-cargo test --workspace
-npm run test:ops
-npm run test:web
-CARGO_TARGET_DIR=target-wasm stellar contract build --optimize
-```
-
-Website, at http://localhost:3100:
-
-```sh
 npm run dev
 ```
 
-Scripts for testnet:
+Tests, and building the contracts, which also needs Rust 1.95 with `wasm32v1-none` and Stellar CLI 30:
+
+```sh
+npm run test:web
+npm run test:ops
+cargo test --workspace
+CARGO_TARGET_DIR=target-wasm stellar contract build --optimize
+```
+
+<details>
+<summary>All testnet scripts</summary>
 
 | Command | What it does |
 |---|---|
@@ -58,11 +248,20 @@ Scripts for testnet:
 | `node ops/live-flow.mjs open`, then `closed` | Runs the same code with real stock prices, waiting for the US market to open or close |
 | `npm run test:wallet` | Stand-in wallet for clicking through the website without a real one |
 | `node ops/dev-simulated.mjs` | Serves the website against the simulated-price copy, port 3101 |
-| `bash design/render.sh` | Renders the hero images again |
+| `node design/screenshots.mjs` | Takes the pictures in this README again |
+| `bash design/render.sh`, `node design/logo.mjs` | Makes the hero images and the logo again |
 | `node ops/why.mjs <hash>` | Explains a failed transaction |
 
-`STELLAR_RPC_URL` is optional. No secret belongs in this repository.
+</details>
+
+`STELLAR_RPC_URL` is optional. Signing keys stay in the Stellar CLI keystore, and no secret belongs in this repository.
 
 ## Documents
 
-[Product](docs/product-and-business.md) · [User flows](docs/user-flows.md) · [Architecture](docs/architecture.md) · [Features](docs/feature-matrix.md) · [Roadmap](docs/roadmap.md) · [Transaction tests](docs/transaction-test-plan.md) · [Deployment](docs/deployment.md) · [Research](docs/research-and-sources.md) · [Design references](docs/ui-references.md) · [Handoff](docs/handoff.md)
+Most of these are in Indonesian.
+
+[Product](docs/product-and-business.md) · [User flows](docs/user-flows.md) · [Architecture](docs/architecture.md) · [Features](docs/feature-matrix.md) · [Roadmap](docs/roadmap.md) · [Test record](docs/transaction-test-plan.md) · [Deployment](docs/deployment.md) · [Research](docs/research-and-sources.md) · [Design references](docs/ui-references.md) · [Handoff](docs/handoff.md)
+
+---
+
+Afterbell is a hackathon prototype. Nothing here is an offer or financial advice.

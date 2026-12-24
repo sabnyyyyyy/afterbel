@@ -2,7 +2,7 @@
 
 Diperbarui: 24 Desember 2026
 
-**Posisi:** Phase 1 disetujui. Phase 2: semua tombol website lolos di browser dengan wallet pengganti dan harga simulasi. MetaMask sungguhan sudah bisa sambung dan ambil dana uji. Belum: pinjam dengan harga saham asli. Repo: https://github.com/sabnyyyyyy/afterbel (pengguna yang push). Belum ada hosting. `docs/mvp-proposal.md` dan file skill sengaja hanya ada di laptop (`.git/info/exclude`).
+**Posisi:** Phase 1 disetujui. Phase 2: semua tombol website lolos di browser dengan wallet pengganti dan harga simulasi. MetaMask sungguhan sudah bisa sambung dan ambil dana uji. Belum: pinjam dengan harga saham asli. Repo: https://github.com/sabnyyyyyy/afterbel (pengguna yang push). Commit pertama sudah di-push. README baru (gambar dari `node design/screenshots.mjs`) siap di-commit; `npm install`, tes web dan ops, dan build website lolos dari salinan bersih. Setelah uji harga asli, perbarui bagian "Proof on testnet" dan "What is real and what is not" di README. Belum ada hosting. `docs/mvp-proposal.md` dan file skill sengaja hanya ada di laptop (`.git/info/exclude`).
 
 **Skill:** pakai `hackathon-product-delivery/SKILL.md`. `SKILL.md` di root dan semua `SKILL - Copy.md` adalah versi lama (referensi TapDrop/Zen).
 
