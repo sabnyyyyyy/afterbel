@@ -105,5 +105,6 @@ store(kind, {
   contracts: { priceGuard: guard, stockDesk: desk, loanBook: book, testDollar: dollar },
   stocks: stocks.map(({ ticker, name, token }) => ({ ticker, name, token })),
   ...(bookOnly && { retiredLoanBooks: [...(old.retiredLoanBooks ?? []), old.contracts.loanBook] }),
+  ...(bookOnly && old.xlm && { xlm: old.xlm }),
 });
 console.log(`Saved deployments/${kind}.json`);

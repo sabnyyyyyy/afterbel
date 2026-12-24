@@ -47,7 +47,7 @@ const shares = usd(50);
 const most = maxBorrow(stock, shares, term, market, stock.risk.open_ltv);
 await assert.rejects(
   chain.borrow(borrower, asset, shares, most + usd(1), 0),
-  (e) => /more than these shares/.test(explain(e, 'borrow')),
+  (e) => /more than this can back/.test(explain(e, 'borrow')),
 );
 await Promise.all([
   step(`borrow the maximum, ${show(most)}`, chain.borrow(borrower, asset, shares, most, 0)),
@@ -56,12 +56,12 @@ await Promise.all([
 
 let account = await chain.readAccount(borrower.address);
 const [{ id }] = account.loans;
-await step('add 10 shares', chain.addShares(borrower, id, usd(10)));
-await step('take 5 shares out', chain.takeShares(borrower, id, usd(5)));
-await step('repay 200', chain.repay(borrower, id, usd(200)));
+await step('add 10 shares', chain.addShares(borrower, { id, asset }, usd(10)));
+await step('take 5 shares out', chain.takeShares(borrower, { id, asset }, usd(5)));
+await step('repay 200', chain.repay(borrower, { id, asset }, usd(200)));
 account = await chain.readAccount(borrower.address);
 const [loan] = account.loans;
-await step('repay the rest', chain.repay(borrower, id, repayAllAmount(loan)));
+await step('repay the rest', chain.repay(borrower, { id, asset }, repayAllAmount(loan)));
 account = await chain.readAccount(borrower.address);
 assert.equal(account.loans.length, 0);
 assert.equal(account.stocks[asset], usd(100), 'all shares are back');
@@ -70,7 +70,7 @@ await step('borrow again', chain.borrow(borrower, asset, shares, usd(500), 0));
 const [second] = (await chain.readAccount(borrower.address)).loans;
 const quote = await chain.quoteSell(asset, second.collateral);
 const needed = (second.collateral * second.health.debt) / quote;
-await step('sell shares to close', chain.sellToRepay(borrower, second.id, (needed * 101n) / 100n));
+await step('sell shares to close', chain.sellToRepay(borrower, second, (needed * 101n) / 100n));
 account = await chain.readAccount(borrower.address);
 assert.equal(account.loans.length, 0);
 

@@ -68,24 +68,24 @@ Hasil sebelum bagian platform ditambahkan ada di `docs/evidence/stress-run-befor
 
 ## Kode transaksi website: `npm run test:web-flow`
 
-Selesai 2026-12-24T10:47:11.428Z. Menjalankan `web/lib/chain.ts`, kode yang sama dengan tombol di website, memakai kunci sekali pakai. Yang tidak tercakup hanya jendela tanda tangan wallet.
+Selesai 2026-12-24T15:38:11.281Z. Menjalankan `web/lib/chain.ts`, kode yang sama dengan tombol di website, memakai kunci sekali pakai. Yang tidak tercakup hanya jendela tanda tangan wallet.
 
 | Langkah | Bukti |
 |---|---|
-| get test shares | [cad7b3ac20…](https://stellar.expert/explorer/testnet/tx/cad7b3ac2083fa69f8fef8f3296245c6f0d008a2f627fda3b7bf13b27166a62c) |
-| lender gets test dollars | [4598238ebf…](https://stellar.expert/explorer/testnet/tx/4598238ebfe0218a13fcb3ec84ca6869812a74921bd503dac5f33628cc491d19) |
-| get test dollars | [ffebe8561d…](https://stellar.expert/explorer/testnet/tx/ffebe8561dcaad19fef076ee6d7d3a0ed6449b20b731a8e1f085a0e9ab24d32b) |
-| deposit 1000 | [bf831db4df…](https://stellar.expert/explorer/testnet/tx/bf831db4df186dce1867b99389149b42a0eda05dfea42fbe95f588c6a596afcc) |
-| borrow the maximum, 1104.99 | [138e345531…](https://stellar.expert/explorer/testnet/tx/138e345531ab8cd27d7d1f40097f73c07b2f9239b9f364c1ebe75ec6775fa1d3) |
-| add 10 shares | [2fbda051dc…](https://stellar.expert/explorer/testnet/tx/2fbda051dc22523120540473b4c03fe42def689e684138ca6d0f53ebd238c564) |
-| take 5 shares out | [bd57888e16…](https://stellar.expert/explorer/testnet/tx/bd57888e16bbb325caa0a37fb3cabc7274aa9e2722d22aefdd338e6135afd4f0) |
-| repay 200 | [bfb4d288d0…](https://stellar.expert/explorer/testnet/tx/bfb4d288d0ce4c95fc2e30381eedcf284a4e45215c7aae7dc93bf445a35cbc52) |
-| repay the rest | [39dc7f8924…](https://stellar.expert/explorer/testnet/tx/39dc7f892493361155d4dd139688dea01c0c342f7ca8155e5a481a4f22afd1ac) |
-| borrow again | [b4c5be5aab…](https://stellar.expert/explorer/testnet/tx/b4c5be5aab2e217b50f7ef0bde4deb0b17069a8ecbcbdc5b2eae125059d84992) |
-| sell shares to close | [64d0c37321…](https://stellar.expert/explorer/testnet/tx/64d0c373211701ec836d261e000f0f91d7f041d7be38b936e42cb367fd65a0e2) |
-| buy shares for 100 | [85398f3c19…](https://stellar.expert/explorer/testnet/tx/85398f3c199070c99e3b04d6badbe5072a90462ce6f1671087998818cd2952f0) |
-| sell 1 share | [facfff71b7…](https://stellar.expert/explorer/testnet/tx/facfff71b7086cee48c7a05364c85219a98ef87421df03a683cc82efe520900e) |
-| withdraw everything | [89cbb6cb6c…](https://stellar.expert/explorer/testnet/tx/89cbb6cb6c74364bc809807ac730ec3b7206ae9c23011fa72ec9be243f9ed75e) |
+| get test shares | [4e0be3e54e…](https://stellar.expert/explorer/testnet/tx/4e0be3e54ef0d9b1ce914ce3d687550b5db162678086b23f15249cb1ecb0a12c) |
+| lender gets test dollars | [fcc242d5dd…](https://stellar.expert/explorer/testnet/tx/fcc242d5dd7702e74617715b3eb0a56d4d0fb613312cae0d407e624124f57ab0) |
+| get test dollars | [ffdc272a28…](https://stellar.expert/explorer/testnet/tx/ffdc272a28f139d10489aef68cb436da9924d0589ce5527a82a353d4468ef4ce) |
+| deposit 1000 | [00279619c6…](https://stellar.expert/explorer/testnet/tx/00279619c667d0ad6ea5b525e105504a9b152cd6e102a0d08978f421eb48ad03) |
+| borrow the maximum, 1104.99 | [745aa7aded…](https://stellar.expert/explorer/testnet/tx/745aa7aded017e81407907e46d073d1d3114a234dda507a5011a5d605ab40859) |
+| add 10 shares | [da2382146f…](https://stellar.expert/explorer/testnet/tx/da2382146f6319bec58835229930ecbb749e1e6af69ba694eb4b919b7852ffe5) |
+| take 5 shares out | [261e0f2222…](https://stellar.expert/explorer/testnet/tx/261e0f2222917735ab167466d776ee58c3f07ab7ce4330f4363df662f39a88d6) |
+| repay 200 | [f2e415ea43…](https://stellar.expert/explorer/testnet/tx/f2e415ea4387be1af2e972a7148c1764eceb02e00427cba5fb855c45eb9380e2) |
+| repay the rest | [e431da8c99…](https://stellar.expert/explorer/testnet/tx/e431da8c99893fcac49335612e7a9cc317ad9402332a00b92cd9d79e3c0160b1) |
+| borrow again | [c4aeadff5d…](https://stellar.expert/explorer/testnet/tx/c4aeadff5dad7081081fd8d203642389a031248c3a310e0366d259e7378ba690) |
+| sell shares to close | [efd3b1402a…](https://stellar.expert/explorer/testnet/tx/efd3b1402a42c9feb426725ef5f5ea38741f30584d079d0fcc2ff0ea84d16cf8) |
+| buy shares for 100 | [19b6255ab5…](https://stellar.expert/explorer/testnet/tx/19b6255ab50bcc44fee700dabd0f0fd3d38b019d535cf00c24ceeacaa28feddd) |
+| sell 1 share | [3a33ee3745…](https://stellar.expert/explorer/testnet/tx/3a33ee37452b16f251261ac0eea1a283bef0b46c4e06bd79e4be1c0b8c1e3ca1) |
+| withdraw everything | [441f9a9998…](https://stellar.expert/explorer/testnet/tx/441f9a9998f336e35ccabe5c6a27d3e5d50abece646ca189c835cbbccc547136) |
 
 Dua penolakan juga diperiksa: meminta token uji lagi sebelum satu jam, dan meminjam melebihi batas. Keduanya menghasilkan pesan yang bisa dibaca pengguna.
 
@@ -183,12 +183,43 @@ Setelah bagian platform ditambahkan. Loan book `CDRKFA63SM6LKOTCVESU32ICLOXYB3YS
 | sell 0.2 TSLA | [b66fc8bdbd…](https://stellar.expert/explorer/testnet/tx/b66fc8bdbdaefd5288a2cc164a799e2b3deb1188690185cb4b83a3fd48732803) |
 | borrow 250 against 2 shares, left open over the closure | [7c18efcd3d…](https://stellar.expert/explorer/testnet/tx/7c18efcd3d44b27126f7516d0e753f919ed24ab9cdcadb4a76cb6ef36ac8adca) |
 
+## Pinjaman XLM: `node ops/xlm-flow.mjs`
+
+Selesai 2026-12-24T15:31:57.000Z. Harga dari Reflector, loan book `CB4NOBR3FHRZ35WWBPFCKUKVCIBC6GUD2WHBTTTRZJLMFJ76J2SQGCMM`.
+
+| Langkah | Bukti |
+|---|---|
+| XLM at 0.120489 dollars from Reflector, 2026-12-24T15:30:00.000Z | Dibaca dari kontrak |
+| US stock market open, XLM market open | Dibaca dari kontrak |
+| refused: borrowing above the limit | Ditolak saat simulasi, kode 9 |
+| borrow 83.31 against 2000 XLM | [98742c8870…](https://stellar.expert/explorer/testnet/tx/98742c88708472fddc9fe775f1c406bee142c70b304fb23ccb86ed6bb54f72f4) |
+| refused: margin call on a healthy loan | Ditolak saat simulasi, kode 15 |
+| add 500 XLM | [a8f2326d92…](https://stellar.expert/explorer/testnet/tx/a8f2326d92e5187070e0fa280b6afed8d7d196c49866fce76107fe0530ab8daf) |
+| take 200 XLM out | [269fa143b5…](https://stellar.expert/explorer/testnet/tx/269fa143b5b0853fdc2f9258fe2835469125a4383122d6d0d4a6449897c48470) |
+| repay 20 | [57d35589cb…](https://stellar.expert/explorer/testnet/tx/57d35589cbd25c2c557ba9028012f11e8a00312ad8a7926aa561b37e40884a07) |
+| repay the rest | [20a705fe27…](https://stellar.expert/explorer/testnet/tx/20a705fe275c9e7f4045dd5524c4d46104593044305f09590a25e1d8a3f62a8d) |
+| all 2300 XLM back; network fees so far 0.17 XLM | Dibaca dari kontrak |
+| borrow 50 against 2000 XLM | [c5f8ce38f6…](https://stellar.expert/explorer/testnet/tx/c5f8ce38f6a08ec99c527f758f28aabfea1208c120d2799e5e73e358362aa3b0) |
+| sell just enough XLM to close | [a0cf2f6f3f…](https://stellar.expert/explorer/testnet/tx/a0cf2f6f3f8ef469e5eba0b66c758f920a47ebc4781d1b6cce861ec805da0e73) |
+| platform share claimed: 0.00 | [ff3460e1be…](https://stellar.expert/explorer/testnet/tx/ff3460e1be9ea3ee405cc8b47c59339ab51e114e91b8f968394862a9f51241de) |
+| pool balance equals cash, reserve and platform share: 100000.04 | Dibaca dari kontrak |
+
+Lewat tombol website, wallet pengganti, 24 Des 2026:
+
+| Langkah | Bukti |
+|---|---|
+| Pinjam $80 dengan jaminan 2.000 XLM | [f6c2c97166…](https://stellar.expert/explorer/testnet/tx/f6c2c971661bf432820d6e8bab37525b234c4179df783974ec9d6a0bb1ce8eaf) |
+| Tambah 100 XLM | [24112c8599…](https://stellar.expert/explorer/testnet/tx/24112c8599e35adcd2fe7fde326a3be7cde9986658bd80eaf90860a15f50f5ec) |
+| Lunasi, XLM kembali | [477055cfc9…](https://stellar.expert/explorer/testnet/tx/477055cfc98a3cf962bb2ebc3139083389518efce417f09c0884dcbd0b4ac761) |
+
 ## Belum diuji
 
 | Uji | Alasan |
 |---|---|
 | Wallet selain MetaMask | Belum ada yang dicoba dengan tanda tangan sungguhan |
 | Berkas `.ics` di aplikasi kalender dan penyimpanan di Google Calendar | Baru isi berkas dan tautannya yang diperiksa |
+| Margin call dan likuidasi di pool XLM | Harga asli tidak bisa kita turunkan. Kode kontraknya sama dengan yang lolos di salinan simulasi |
+| XLM dengan wallet sungguhan | Belum dicoba |
 | Pengingat margin call di browser | Baru unit test |
 | Bitget | Tidak terdeteksi di Edge pengguna; dokumentasi dukungan testnet-nya tidak ditemukan |
 | Aturan saat bursa tutup dengan harga asli | `ops/live-flow.mjs closed` menunggu bursa tutup 25 Des 01:00 WIB |

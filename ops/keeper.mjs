@@ -46,12 +46,18 @@ export async function sweep(book, liquidator) {
   return actions;
 }
 
-/** Sell the shares received in liquidations, so that there are dollars for the next one. */
-export async function restock(desk, tokens, seller) {
+/** The XLM token names this argument `id`, the test tokens `account`; extra names are ignored. */
+const balanceOf = async (asset, who) => read(await connect(asset), 'balance', { id: who, account: who });
+
+/**
+ * Sell what was received in liquidations, so that there are dollars for the next one. `keep`
+ * stays behind: the keeper's own XLM, which also pays its network fees, is not for sale.
+ */
+export async function restock(desk, tokens, seller, keep = 0n) {
   const actions = [];
   for (const asset of tokens) {
-    const shares = await read(await connect(asset), 'balance', { account: seller });
-    if (shares === 0n) continue;
+    const shares = (await balanceOf(asset, seller)) - keep;
+    if (shares <= 0n) continue;
     try {
       const expected = await read(desk, 'quote_sell', { asset, shares });
       const min_usd = (expected * 99n) / 100n;
@@ -66,21 +72,30 @@ export async function restock(desk, tokens, seller) {
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const signer = key('stockloan-keeper');
-  const { contracts, stocks, retiredLoanBooks = [] } = load('live');
+  const { contracts, stocks, xlm, retiredLoanBooks = [] } = load('live');
   // Loans opened before the contract was replaced still need looking after.
-  const books = await Promise.all([contracts.loanBook, ...retiredLoanBooks].map((id) => connect(id, signer)));
-  const desk = await connect(contracts.stockDesk, signer);
+  const stockBooks = [contracts.loanBook, ...retiredLoanBooks];
+  const pools = [{ books: stockBooks, desk: contracts.stockDesk, tokens: stocks.map((s) => s.token) }];
+  if (xlm) pools.push({ books: [xlm.contracts.loanBook], desk: xlm.contracts.stockDesk, tokens: [xlm.token], keep: await balanceOf(xlm.token, signer.publicKey()) });
+  for (const pool of pools) {
+    pool.books = await Promise.all(pool.books.map((id) => connect(id, signer)));
+    pool.desk = await connect(pool.desk, signer);
+  }
   const dollars = await read(await connect(contracts.testDollar), 'balance', { account: signer.publicKey() });
   console.log(`keeper ${signer.publicKey()} holds ${show(dollars)} test dollars`);
   do {
     try {
       const done = [];
-      for (const book of books) {
-        const acts = await sweep(book, signer.publicKey());
-        done.push(...acts.map((act) => ({ book: book.options.contractId, ...act })));
-      }
-      if (done.some((a) => a.action === 'liquidate')) {
-        done.push(...(await restock(desk, stocks.map((s) => s.token), signer.publicKey())));
+      for (const { books, desk, tokens, keep } of pools) {
+        const acts = [];
+        for (const book of books) {
+          const some = await sweep(book, signer.publicKey());
+          acts.push(...some.map((act) => ({ book: book.options.contractId, ...act })));
+        }
+        if (acts.some((a) => a.action === 'liquidate')) {
+          acts.push(...(await restock(desk, tokens, signer.publicKey(), keep)));
+        }
+        done.push(...acts);
       }
       for (const action of done) {
         console.log(new Date(now() * 1000).toISOString(), JSON.stringify(action));

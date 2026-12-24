@@ -1,6 +1,6 @@
 import { contract, rpc } from '@stellar/stellar-sdk';
 import { makeRoomForOthers } from '../../ops/borrow-room.mjs';
-import { PASSPHRASE, RPC_URL, contracts, stocks } from './config.ts';
+import { PASSPHRASE, RPC_URL, contracts, stocks, xlm } from './config.ts';
 import specs from './specs.json' with { type: 'json' };
 
 export const UNIT = 10_000_000n;
@@ -25,12 +25,15 @@ export type Stock = {
   ticker: string;
   name: string;
   token: string;
+  /** Decimals worth showing in a price. */
+  digits: number;
   quote: Quote;
   risk: Risk;
   principal: bigint;
   debtCap: bigint;
 };
-export type Market = {
+/** One lending pool and what can be put up for its loans. */
+export type Pool = {
   stocks: Stock[];
   terms: Term[];
   minFeeSeconds: bigint;
@@ -47,6 +50,10 @@ export type Market = {
   shares: bigint;
   assets: bigint;
 };
+/** The stock pool, with the XLM pool beside it. */
+export type Market = Pool & { xlm?: Pool };
+/** Both pools number their loans from 1, so a loan is only identified together with its asset. */
+export type LoanRef = Pick<Loan, 'id' | 'asset'>;
 export type Loan = {
   id: bigint;
   asset: string;
@@ -94,9 +101,12 @@ function client(name: SpecName, contractId: string, signer?: Signer): AnyClient 
   }) as unknown as AnyClient;
 }
 
-const book = (s?: Signer) => client('loan_book', contracts.loanBook, s);
-const guard = () => client('price_guard', contracts.priceGuard);
-const desk = (s?: Signer) => client('stock_desk', contracts.stockDesk, s);
+type Venue = Pick<typeof contracts, 'loanBook' | 'priceGuard' | 'stockDesk'>;
+/** The contracts that handle loans against this asset. */
+const venueOf = (asset: string): Venue => (asset === xlm?.token ? xlm.contracts : contracts);
+
+const book = (venue: Venue, s?: Signer) => client('loan_book', venue.loanBook, s);
+const desk = (asset: string, s?: Signer) => client('stock_desk', venueOf(asset).stockDesk, s);
 const token = (id: string, s?: Signer) => client('test_asset', id, s);
 
 function outcome(tx: contract.AssembledTransaction<unknown>): unknown {
@@ -112,7 +122,7 @@ async function read<T>(from: AnyClient, method: string, args: object = {}): Prom
 async function send(to: AnyClient, method: string, args: object) {
   const tx = await to[method](args);
   outcome(tx);
-  if (method === 'borrow') makeRoomForOthers(tx, contracts.loanBook);
+  if (method === 'borrow') makeRoomForOthers(tx, tx.options.contractId);
   const sent = await tx.signAndSend();
   const hash = sent.sendTransactionResponse?.hash;
   if (sent.getTransactionResponse?.status !== 'SUCCESS' || !hash) {
@@ -126,6 +136,17 @@ export type Sent = Awaited<ReturnType<typeof send>>;
 // ---------------------------------------------------------------- reading
 
 export async function readMarket(): Promise<Market> {
+  const [main, second] = await Promise.all([
+    readPool(contracts, stocks.map((s) => ({ ...s, digits: 2 }))),
+    xlm && readPool(xlm.contracts, [{ ticker: 'XLM', name: 'Stellar Lumens', token: xlm.token, digits: 4 }]),
+  ]);
+  return { ...main, xlm: second };
+}
+
+async function readPool(
+  venue: Venue,
+  listed: Pick<Stock, 'ticker' | 'name' | 'token' | 'digits'>[],
+): Promise<Pool> {
   type Config = {
     terms: Term[];
     min_fee_seconds: bigint;
@@ -134,18 +155,18 @@ export async function readMarket(): Promise<Market> {
     reserve_bps: number;
     platform_bps: number;
   };
-  type Pool = { cash: bigint; principal: bigint; reserve: bigint; platform: bigint; shares: bigint };
+  type Money = { cash: bigint; principal: bigint; reserve: bigint; platform: bigint; shares: bigint };
   type OneMarket = { risk: Risk; principal: bigint; debt_cap: bigint };
   const [config, pool, assets, treasury, list] = await Promise.all([
-    read<Config>(book(), 'config'),
-    read<Pool>(book(), 'pool'),
-    read<bigint>(book(), 'pool_assets'),
-    read<string>(book(), 'treasury'),
+    read<Config>(book(venue), 'config'),
+    read<Money>(book(venue), 'pool'),
+    read<bigint>(book(venue), 'pool_assets'),
+    read<string>(book(venue), 'treasury'),
     Promise.all(
-      stocks.map(async (stock) => {
+      listed.map(async (stock) => {
         const [quote, market] = await Promise.all([
-          read<Quote>(guard(), 'quote', { asset: stock.token }),
-          read<OneMarket>(book(), 'market', { asset: stock.token }),
+          read<Quote>(client('price_guard', venue.priceGuard), 'quote', { asset: stock.token }),
+          read<OneMarket>(book(venue), 'market', { asset: stock.token }),
         ]);
         return {
           ...stock,
@@ -177,53 +198,65 @@ export async function readMarket(): Promise<Market> {
 
 export async function readAccount(address: string): Promise<Account> {
   const balance = (id: string) => read<bigint>(token(id), 'balance', { account: address });
-  const [funded, usd, held, poolShares, ids] = await Promise.all([
-    hasAccount(address),
+  const [lumens, usd, held, poolShares, loans] = await Promise.all([
+    spendableXlm(address),
     balance(contracts.testDollar),
     Promise.all(stocks.map((s) => balance(s.token))),
-    read<bigint>(book(), 'shares_of', { lender: address }),
-    read<bigint[]>(book(), 'loans_of', { borrower: address }),
+    read<bigint>(book(contracts), 'shares_of', { lender: address }),
+    Promise.all([contracts, ...(xlm ? [xlm.contracts] : [])].map((venue) => readLoans(venue, address))),
   ]);
-  const loans = await Promise.all(
+  return {
+    address,
+    funded: lumens !== undefined,
+    usd,
+    stocks: {
+      ...Object.fromEntries(stocks.map((s, i) => [s.token, held[i]])),
+      ...(xlm && { [xlm.token]: lumens ?? 0n }),
+    },
+    poolShares,
+    loans: loans.flat(),
+  };
+}
+
+async function readLoans(venue: Venue, borrower: string): Promise<Loan[]> {
+  const ids = await read<bigint[]>(book(venue), 'loans_of', { borrower });
+  return Promise.all(
     ids.map(async (loan_id) => {
       const [loan, health] = await Promise.all([
-        read<Omit<Loan, 'health'>>(book(), 'loan', { loan_id }),
-        read<Loan['health']>(book(), 'health', { loan_id }),
+        read<Omit<Loan, 'health'>>(book(venue), 'loan', { loan_id }),
+        read<Loan['health']>(book(venue), 'health', { loan_id }),
       ]);
       return { ...loan, health };
     }),
   );
-  return {
-    address,
-    funded,
-    usd,
-    stocks: Object.fromEntries(stocks.map((s, i) => [s.token, held[i]])),
-    poolShares,
-    loans,
-  };
 }
 
-async function hasAccount(address: string) {
+/**
+ * XLM the account can put up. The network locks a minimum balance, and two more stay behind for
+ * fees. Undefined when the account does not exist yet.
+ */
+async function spendableXlm(address: string): Promise<bigint | undefined> {
   try {
-    await new rpc.Server(RPC_URL).getAccount(address);
-    return true;
+    const { balance, numSubEntries } = await new rpc.Server(RPC_URL).getAccountEntry(address);
+    const locked = (2n + BigInt(numSubEntries)) * (UNIT / 2n) + 2n * UNIT;
+    return balance > locked ? balance - locked : 0n;
   } catch (error) {
-    if (/not found/i.test(String((error as Error).message))) return false;
+    if (/not found/i.test(String((error as Error).message))) return undefined;
     throw error;
   }
 }
 
 export const quoteBuy = (asset: string, usd: bigint) =>
-  read<bigint>(desk(), 'quote_buy', { asset, usd });
+  read<bigint>(desk(asset), 'quote_buy', { asset, usd });
 export const quoteSell = (asset: string, shares: bigint) =>
-  read<bigint>(desk(), 'quote_sell', { asset, shares });
+  read<bigint>(desk(asset), 'quote_sell', { asset, shares });
 
 // ---------------------------------------------------------------- acting
 
 /** Create the account on testnet and give it XLM for network fees. */
 export async function fundAccount(address: string) {
   const response = await fetch(`https://friendbot.stellar.org?addr=${address}`);
-  if (!response.ok && !(await hasAccount(address))) throw new Error('network: friendbot failed');
+  if (!response.ok && (await spendableXlm(address)) === undefined) throw new Error('network: friendbot failed');
 }
 
 export const faucet = (s: Signer, id: string) => send(token(id, s), 'faucet', { to: s.address });
@@ -234,30 +267,32 @@ export const borrow = (
   collateral: bigint,
   usd: bigint,
   term_index: number,
-) => send(book(s), 'borrow', { borrower: s.address, asset, collateral, usd, term_index });
+) => send(book(venueOf(asset), s), 'borrow', { borrower: s.address, asset, collateral, usd, term_index });
 
-export const repay = (s: Signer, loan_id: bigint, usd: bigint) =>
-  send(book(s), 'repay', { payer: s.address, loan_id, usd });
+export const repay = (s: Signer, loan: LoanRef, usd: bigint) =>
+  send(book(venueOf(loan.asset), s), 'repay', { payer: s.address, loan_id: loan.id, usd });
 
-export const addShares = (s: Signer, loan_id: bigint, shares: bigint) =>
-  send(book(s), 'add_collateral', { payer: s.address, loan_id, shares });
+export const addShares = (s: Signer, loan: LoanRef, shares: bigint) =>
+  send(book(venueOf(loan.asset), s), 'add_collateral', { payer: s.address, loan_id: loan.id, shares });
 
-export const takeShares = (s: Signer, loan_id: bigint, shares: bigint) =>
-  send(book(s), 'withdraw_collateral', { loan_id, shares });
+export const takeShares = (s: Signer, loan: LoanRef, shares: bigint) =>
+  send(book(venueOf(loan.asset), s), 'withdraw_collateral', { loan_id: loan.id, shares });
 
-export const sellToRepay = (s: Signer, loan_id: bigint, max_shares: bigint) =>
-  send(book(s), 'sell_to_repay', { loan_id, max_shares });
+export const sellToRepay = (s: Signer, loan: LoanRef, max_shares: bigint) =>
+  send(book(venueOf(loan.asset), s), 'sell_to_repay', { loan_id: loan.id, max_shares });
 
 export const buy = (s: Signer, asset: string, usd: bigint, min_shares: bigint) =>
-  send(desk(s), 'buy', { buyer: s.address, asset, usd, min_shares });
+  send(desk(asset, s), 'buy', { buyer: s.address, asset, usd, min_shares });
 
 export const sell = (s: Signer, asset: string, shares: bigint, min_usd: bigint) =>
-  send(desk(s), 'sell', { seller: s.address, asset, shares, min_usd });
+  send(desk(asset, s), 'sell', { seller: s.address, asset, shares, min_usd });
 
 export const deposit = (s: Signer, usd: bigint) =>
-  send(book(s), 'deposit', { lender: s.address, usd });
+  send(book(contracts, s), 'deposit', { lender: s.address, usd });
 
-export const claimPlatformFees = (s: Signer) => send(book(s), 'claim_platform_fees', {});
+/** Each pool holds its own fees; `asset` is anything that pool lends against. */
+export const claimPlatformFees = (s: Signer, asset: string) =>
+  send(book(venueOf(asset), s), 'claim_platform_fees', {});
 
 export const withdraw = (s: Signer, shares: bigint) =>
-  send(book(s), 'withdraw', { lender: s.address, shares });
+  send(book(contracts, s), 'withdraw', { lender: s.address, shares });

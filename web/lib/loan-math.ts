@@ -1,8 +1,15 @@
 // Estimates shown before signing. The contract makes the final calculation.
 
-import { BPS, UNIT, type Loan, type Market, type Stock, type Term } from './chain.ts';
+import { BPS, UNIT, type Loan, type Market, type Pool, type Stock, type Term } from './chain.ts';
 
 const up = (a: bigint, b: bigint) => (a + b - 1n) / b;
+
+/** Everything that can back a loan, with the pool it borrows from. */
+export const choices = (market: Market): { stock: Stock; pool: Pool }[] =>
+  [market, ...(market.xlm ? [market.xlm] : [])].flatMap((pool) => pool.stocks.map((stock) => ({ stock, pool })));
+
+export const stockOf = (market: Market, asset: string) =>
+  choices(market).find((c) => c.stock.token === asset)!.stock;
 
 export const valueOf = (shares: bigint, price: bigint) => (shares * price) / UNIT;
 
@@ -13,7 +20,7 @@ export const borrowLimit = (stock: Stock) =>
   stock.quote.market_open ? stock.risk.open_ltv : stock.risk.closed_ltv;
 
 /** The most that can be borrowed, in whole cents. The first day's fee counts as debt. */
-export function maxBorrow(stock: Stock, shares: bigint, term: Term, market: Market, limit: number) {
+export function maxBorrow(stock: Stock, shares: bigint, term: Term, market: Pool, limit: number) {
   const debt = (valueOf(shares, stock.quote.price) * BigInt(limit)) / BigInt(BPS);
   const perYear = term.seconds * BigInt(BPS);
   const firstDay = BigInt(term.fee_bps) * market.minFeeSeconds;

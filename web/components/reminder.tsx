@@ -3,6 +3,7 @@
 import type { Loan } from '@/lib/chain';
 import { when } from '@/lib/format';
 import { calendarFile, googleUrl, reminderFor } from '@/lib/reminder';
+import { loanName } from '@/lib/words';
 import { useNow } from './provider';
 
 /** Puts the loan's next deadline in the borrower's own calendar. */
@@ -14,7 +15,7 @@ export function ReminderLinks({ loan }: { loan: Loan }) {
     const file = new Blob([calendarFile(reminder, loan, now)], { type: 'text/calendar;charset=utf-8' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(file);
-    link.download = `afterbell-loan-${loan.id}.ics`;
+    link.download = `afterbell-${loanName(loan).toLowerCase().replaceAll(' ', '-')}.ics`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
   };

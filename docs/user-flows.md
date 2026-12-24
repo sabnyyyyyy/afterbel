@@ -20,6 +20,8 @@ Saat bursa tutup batas pinjam lebih rendah. Melunasi dan menambah jaminan tetap 
 
 Di halaman Loans, peminjam bisa menyimpan tenggat berikutnya ke Google Calendar atau berkas `.ics`: tanggal jatuh tempo, atau akhir margin call jika sedang berjalan. Berkas `.ics` membawa pengingat 24 jam dan 3 jam sebelumnya; di Google Calendar pengingatnya mengikuti setelan pengguna. Kalender tidak ikut berubah kalau pinjaman berubah.
 
+Jaminan XLM memakai alur yang sama di halaman Borrow, dengan dua perbedaan: harganya dari Reflector, dan karena XLM diperdagangkan 24 jam, margin call bisa mulai kapan saja dan waktunya 24 jam tanpa syarat jam bursa. Sebagian XLM disisakan untuk saldo minimum akun dan biaya jaringan.
+
 ## Margin call
 
 ```mermaid

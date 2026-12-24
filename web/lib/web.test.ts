@@ -5,6 +5,8 @@ import { explain, hashOf, isCancelled } from './errors.ts';
 import { amountText, duration, parseAmount } from './format.ts';
 import { cureEnds, marketStatus, newYorkMidnight } from './market-hours.ts';
 import type { Loan } from './chain.ts';
+import { xlm } from './config.ts';
+import { loanName } from './words.ts';
 import { calendarFile, googleUrl, reminderFor } from './reminder.ts';
 import { WalletMismatch, checkSigned } from './signed.ts';
 
@@ -115,4 +117,16 @@ test('reminders name the next deadline and make a valid calendar file', () => {
 
   assert.equal(reminderFor(loan({ due: BigInt(now) }), site, now), undefined);
   assert.equal(reminderFor(loan({ call: [{}] }, { liquidatable: 1n }), site, now), undefined);
+});
+
+test('an XLM loan is named apart from a stock loan and its margin call ignores market hours', () => {
+  const saturday = at('2026-12-26T12:00:00Z');
+  const loan = {
+    id: 4n, opened: 1n, due: BigInt(at('2026-12-31T00:00:00Z')), asset: xlm!.token, call: [{}],
+    health: { liquidatable: 0n, cure_seconds_left: 86_400n, cure_open_seconds_left: 7_200n },
+  } as unknown as Loan;
+  assert.equal(loanName(loan), 'XLM loan 4');
+  assert.equal(loanName({ id: 4n, asset: 'C' }), 'Loan 4');
+  assert.equal(reminderFor(loan, 'https://x', saturday)!.at, saturday + 86_400);
+  assert.match(reminderFor(loan, 'https://x', saturday)!.details, /add XLM/);
 });

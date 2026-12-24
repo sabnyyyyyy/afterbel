@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { UNIT, type Account, type Market } from '@/lib/chain';
 import { dollars, duration, percent, shares, when } from '@/lib/format';
-import { loanState, valueOf } from '@/lib/loan-math';
+import { choices, loanState, stockOf, valueOf } from '@/lib/loan-math';
+import { goods, isXlm, loanName } from '@/lib/words';
 import { newYorkMidnight, sessionsBetween } from '@/lib/market-hours';
 import { STATE_TEXT, nextStep } from '@/components/loan-card';
 import { useChain, useNow } from '@/components/provider';
@@ -60,13 +61,13 @@ function DebtPanel({ account, market }: { account?: Account; market: Market }) {
         </div>
         <p>
           {worst
-            ? `Loan ${worst.id} has used ${percent(used * 100)} of the room before a margin call.`
+            ? `${loanName(worst)} has used ${percent(used * 100)} of the room before a margin call.`
             : 'No open loans.'}
         </p>
       </div>
       <dl>
         <div>
-          <dt>Shares backing loans</dt>
+          <dt>Backing your loans</dt>
           <dd>{dollars(backing, 0)}</dd>
         </div>
         <div>
@@ -138,7 +139,7 @@ function WeekHours() {
   return (
     <section className="card week">
       <h2>Trading hours, next 7 days</h2>
-      <p>Margin call time only runs out during these hours.</p>
+      <p>Margin call time on stock loans only runs out during these hours.</p>
       <ol>
         {days.map((d, i) => (
           <li key={d.start} data-today={i === 0 || undefined}>
@@ -173,13 +174,13 @@ function LoanList({ account, market }: { account?: Account; market: Market }) {
       ) : (
         <ul>
           {loans.map((loan) => {
-            const stock = market.stocks.find((s) => s.token === loan.asset)!;
+            const stock = stockOf(market, loan.asset);
             const state = loanState(loan);
             return (
-              <li key={String(loan.id)}>
+              <li key={loanName(loan)}>
                 <span className="ticker">{stock.ticker}</span>
                 <span>
-                  {shares(loan.collateral)} shares
+                  {shares(loan.collateral)} {goods(loan.asset)}
                   <small>
                     <i data-state={state} aria-hidden /> {STATE_TEXT[state]}
                   </small>
@@ -221,8 +222,8 @@ function NextStep({ account }: { account?: Account }) {
       <h2>Next up</h2>
       <p className="next-title">
         {state === 'healthy' || state === 'near'
-          ? `Repay loan ${loan.id} in ${duration(Number(loan.due) - now)}`
-          : `Loan ${loan.id} needs you`}
+          ? `Repay ${loanName(loan).replace(/^Loan/, 'loan')} in ${duration(Number(loan.due) - now)}`
+          : `${loanName(loan)} needs you`}
       </p>
       <p>{nextStep(loan)}</p>
       <Link className="button" href="/app/loans">
@@ -235,15 +236,19 @@ function NextStep({ account }: { account?: Account }) {
 function Prices({ market }: { market: Market }) {
   return (
     <section className="card prices">
-      <h2>Stock prices</h2>
+      <h2>Prices</h2>
       <ul>
-        {market.stocks.map((s) => (
+        {choices(market).map(({ stock: s }) => (
           <li key={s.ticker}>
             <span>
               {s.ticker}
-              <small>{s.quote.usable ? when(s.quote.time) : `Too old for loans, ${when(s.quote.time)}`}</small>
+              <small>
+                {s.quote.usable ? '' : 'Not usable for loans, '}
+                {when(s.quote.time)}
+                {isXlm(s.token) && ', from Reflector'}
+              </small>
             </span>
-            <b>{dollars(s.quote.price)}</b>
+            <b>{dollars(s.quote.price, s.digits)}</b>
           </li>
         ))}
       </ul>

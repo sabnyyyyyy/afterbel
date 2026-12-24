@@ -1,6 +1,6 @@
 # Rencana: pinjaman dengan jaminan XLM
 
-Status: **rancangan, belum dibuat**. Ditulis 24 Des 2026.
+Status: **sudah dibuat** 24 Des 2026, sesuai rancangan ini. Alamat di [deployment.md](deployment.md), bukti di [transaction-test-plan.md](transaction-test-plan.md).
 
 ## Kenapa
 

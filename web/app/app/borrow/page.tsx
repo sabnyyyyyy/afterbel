@@ -8,7 +8,8 @@ import { TestFunds } from '@/components/test-funds';
 import { ActionButton, AmountField, Choice, Rows, priceAge } from '@/components/ui';
 import { borrow } from '@/lib/chain';
 import { amountText, dollars, parseAmount, percent, shares, when } from '@/lib/format';
-import { borrowLimit, feeFor, ltvOf, maxBorrow, priceAt, valueOf } from '@/lib/loan-math';
+import { borrowLimit, choices, feeFor, ltvOf, maxBorrow, priceAt, valueOf } from '@/lib/loan-math';
+import { goods, isXlm, quantity } from '@/lib/words';
 
 export default function Borrow() {
   const { market, account, run } = useChain();
@@ -24,25 +25,30 @@ export default function Borrow() {
   }, []);
 
   if (!market) return <p className="card loading">Reading from testnet</p>;
-  const stock = market.stocks.find((s) => s.ticker === ticker) ?? market.stocks[0];
-  const term = market.terms[termIndex];
+  const all = choices(market);
+  const { stock, pool } = all.find((c) => c.stock.ticker === ticker) ?? all[0];
+  const lumens = isXlm(stock.token);
+  const it = goods(stock.token);
+  const term = pool.terms[termIndex];
   const collateral = parseAmount(collateralText) ?? 0n;
   const usd = parseAmount(usdText) ?? 0n;
   const held = account?.stocks[stock.token] ?? 0n;
   const limit = borrowLimit(stock);
-  const most = maxBorrow(stock, collateral, term, market, limit);
+  const most = maxBorrow(stock, collateral, term, pool, limit);
   const fee = feeFor(usd, term);
   const debt = usd + fee;
   const value = valueOf(collateral, stock.quote.price);
 
   const problem = !stock.quote.usable
-    ? `There is no fresh price for ${stock.ticker}. New loans start again when one arrives.`
+    ? `There is no fresh price for ${stock.ticker}. New loans start again when one arrives.${!lumens && market.xlm?.stocks[0].quote.usable ? ' Loans against XLM work at any hour.' : ''}`
     : account && collateral > held
-      ? `You have ${shares(held)} ${stock.ticker} shares.`
-      : usd > 0n && usd < market.minLoan
-        ? `The smallest loan is ${dollars(market.minLoan, 0)}.`
+      ? lumens
+        ? `You can put up ${shares(held)} XLM. The rest covers your account and fees.`
+        : `You have ${quantity(stock, shares(held))}.`
+      : usd > 0n && usd < pool.minLoan
+        ? `The smallest loan is ${dollars(pool.minLoan, 0)}.`
         : usd > most && collateral > 0n
-          ? `These shares can back ${dollars(most)} right now.`
+          ? `${lumens ? 'This XLM' : 'These shares'} can back ${dollars(most)} right now.`
           : undefined;
   const ready = !problem && collateral > 0n && usd > 0n;
 
@@ -51,27 +57,27 @@ export default function Borrow() {
       <div className="page-head">
         <div>
           <h1>Get a loan</h1>
-          <p>Your shares are locked in the contract until the loan is closed.</p>
+          <p>What you put up is locked in the contract until the loan is closed.</p>
         </div>
       </div>
       <div className="two">
         <section className="card form">
           <Choice
-            label="Stock"
+            label="What do you put up?"
             value={stock.ticker}
             onChange={(t) => {
               setTicker(t);
               setCollateral('');
               setUsd('');
             }}
-            options={market.stocks.map((s) => ({
+            options={all.map(({ stock: s }) => ({
               value: s.ticker,
               text: s.ticker,
-              note: dollars(s.quote.price),
+              note: dollars(s.quote.price, s.digits),
             }))}
           />
           <AmountField
-            label="Shares to put up"
+            label={lumens ? 'XLM to put up' : 'Shares to put up'}
             unit={stock.ticker}
             value={collateralText}
             onChange={setCollateral}
@@ -81,7 +87,7 @@ export default function Borrow() {
               collateral > 0n
                 ? `Worth ${dollars(value)}. ${priceAge(stock.quote.time)}.`
                 : account
-                  ? `You have ${shares(held)}.`
+                  ? `You ${lumens ? 'can put up' : 'have'} ${shares(held)}.`
                   : priceAge(stock.quote.time)
             }
           />
@@ -94,7 +100,7 @@ export default function Borrow() {
             onMax={() => setUsd(amountText(most, 2))}
             hint={
               stock.quote.market_open
-                ? `Up to ${percent(limit)} of the shares' value: ${dollars(most)}.`
+                ? `Up to ${percent(limit)} of the value of your ${it}: ${dollars(most)}.${lumens ? ' XLM trades at all hours, so a margin call can come at night or on a weekend.' : ''}`
                 : `Up to ${percent(limit)} while the market is closed: ${dollars(most)}. It is ${percent(stock.risk.open_ltv)} when it opens.`
             }
           />
@@ -102,7 +108,7 @@ export default function Borrow() {
             label="Pay back within"
             value={termIndex}
             onChange={setTerm}
-            options={market.terms.map((t, i) => ({
+            options={pool.terms.map((t, i) => ({
               value: i,
               text: termText(t.seconds),
               note: `${percent(t.fee_bps, 2)} fee`,
@@ -136,11 +142,12 @@ export default function Borrow() {
                 [`Fee for ${termText(term.seconds)}`, dollars(fee)],
                 ['To repay at the end', dollars(debt)],
                 ['Due', now ? when(now + Number(term.seconds)) : ''],
-                ["Loan compared with shares' value", percent(ltvOf(debt, value), 1)],
+                [`Loan compared with the value of your ${it}`, percent(ltvOf(debt, value), 1)],
               ]}
             />
             {collateral > 0n && usd > 0n && (
               <DropScale
+                digits={stock.digits}
                 price={stock.quote.price}
                 call={priceAt(debt, collateral, stock.risk.call_ltv)}
                 hard={priceAt(debt, collateral, stock.risk.hard_ltv)}

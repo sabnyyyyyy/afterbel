@@ -1,5 +1,6 @@
 import type { Loan } from './chain.ts';
 import { cureEnds } from './market-hours.ts';
+import { goods, isXlm, loanName } from './words.ts';
 
 export type Reminder = { kind: 'due' | 'call'; at: number; title: string; details: string };
 
@@ -8,17 +9,18 @@ export type Reminder = { kind: 'due' | 'call'; at: number; title: string; detail
  * date. Undefined when there is no future deadline left to write down.
  */
 export function reminderFor(loan: Loan, site: string, now: number): Reminder | undefined {
-  const { id, health, call } = loan;
+  const { health, call } = loan;
   const link = `${site}/app/loans`;
   if (health.liquidatable > 0n) return undefined;
   if (call.length) {
-    const at = cureEnds(now, Number(health.cure_seconds_left), Number(health.cure_open_seconds_left));
+    const [clock, trading] = [Number(health.cure_seconds_left), Number(health.cure_open_seconds_left)];
+    const at = isXlm(loan.asset) ? now + Math.max(clock, trading) : cureEnds(now, clock, trading);
     if (!at) return undefined;
     return {
       kind: 'call',
       at,
-      title: `Afterbell loan ${id}: margin call ends`,
-      details: `Repay or add shares before the end of this event. After that, some of your shares can be sold. If you already fixed the loan, ignore this.\n${link}`,
+      title: `Afterbell: margin call ends, ${loanName(loan)}`,
+      details: `Repay or add ${goods(loan.asset)} before the end of this event. After that, some of your ${goods(loan.asset)} can be sold. If you already fixed the loan, ignore this.\n${link}`,
     };
   }
   const at = Number(loan.due);
@@ -26,8 +28,8 @@ export function reminderFor(loan: Loan, site: string, now: number): Reminder | u
   return {
     kind: 'due',
     at,
-    title: `Afterbell loan ${id}: repay in full`,
-    details: `The loan is due at the end of this event. A margin call can come earlier if the share price falls. If you already repaid, ignore this.\n${link}`,
+    title: `Afterbell: repay ${loanName(loan)} in full`,
+    details: `The loan is due at the end of this event. A margin call can come earlier if the price falls. If you already repaid, ignore this.\n${link}`,
   };
 }
 
@@ -52,7 +54,7 @@ export function calendarFile(r: Reminder, loan: Loan, now: number): string {
     'VERSION:2.0',
     'PRODID:-//Afterbell//Loan reminders//EN',
     'BEGIN:VEVENT',
-    `UID:loan-${loan.id}-${loan.opened}-${r.kind}@afterbell.web.id`,
+    `UID:${goods(loan.asset)}-loan-${loan.id}-${loan.opened}-${r.kind}@afterbell.web.id`,
     `DTSTAMP:${stamp(now)}`,
     `DTSTART:${stamp(r.at - HOUR)}`,
     `DTEND:${stamp(r.at)}`,

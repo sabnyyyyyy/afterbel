@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { addShares, quoteSell, repay, sellToRepay, takeShares, type Loan, type Stock } from '@/lib/chain';
 import { amountText, dollars, duration, parseAmount, percent, shares, when } from '@/lib/format';
+import { goods, isXlm, loanName, quantity } from '@/lib/words';
 import { loanState, priceAt, repayAllAmount, type LoanState } from '@/lib/loan-math';
 import { DropScale } from './drop-scale';
 import { useChain } from './provider';
@@ -20,25 +21,30 @@ export const STATE_TEXT: Record<LoanState, string> = {
 
 /** What the borrower should do, in one or two sentences. */
 export function nextStep(loan: Loan): string {
-  const { health, risk, call } = loan;
-  const left = `${duration(Number(health.cure_seconds_left))} on the clock and ${duration(
+  const { health, risk, call, asset } = loan;
+  const it = goods(asset);
+  const allHours = isXlm(asset); // XLM has no closing bell
+  const at = `The loan is at ${percent(health.ltv, 1)} of the value of its ${it}.`;
+  const left = allHours
+    ? `${duration(Math.max(Number(health.cure_seconds_left), Number(health.cure_open_seconds_left)))} left`
+    : `${duration(Number(health.cure_seconds_left))} on the clock and ${duration(
     Number(health.cure_open_seconds_left),
   )} of trading left`;
   switch (loanState(loan)) {
     case 'liquidatable':
-      return `Anyone can repay ${dollars(health.liquidatable)} of this loan and take shares for it. Repay or add shares now.`;
+      return `Anyone can repay ${dollars(health.liquidatable)} of this loan and take ${it} for it. Repay or add ${it} now.`;
     case 'overdue':
       return call.length
-        ? `Repay in full to keep all your shares. You have ${left}.`
-        : 'The loan was due. Repay in full. Once someone reports it, you have 24 hours including 2 trading hours.';
+        ? `Repay in full to keep all your ${it}. You have ${left}.`
+        : `The loan was due. Repay in full. Once someone reports it, you have 24 hours${allHours ? '' : ' including 2 trading hours'}.`;
     case 'called':
-      return `Repay some of it or add shares to get to ${percent(risk.cure_ltv)} or less. You have ${left}.`;
+      return `Repay some of it or add ${it} to get to ${percent(risk.cure_ltv)} or less. You have ${left}.`;
     case 'callable':
-      return `The loan is at ${percent(health.ltv, 1)} of its shares' value. A margin call can start whenever the market is open.`;
+      return `${at} A margin call can start ${allHours ? 'at any time' : 'whenever the market is open'}.`;
     case 'near':
-      return `The loan is at ${percent(health.ltv, 1)}. A margin call can start at ${percent(risk.call_ltv)}.`;
+      return `${at} A margin call can start at ${percent(risk.call_ltv)}.`;
     default:
-      return `The loan is at ${percent(health.ltv, 1)} of its shares' value. A margin call can start at ${percent(risk.call_ltv)}.`;
+      return `${at} A margin call can start at ${percent(risk.call_ltv)}.`;
   }
 }
 
@@ -55,7 +61,7 @@ export function LoanCard({ loan, stock }: { loan: Loan; stock: Stock }) {
   const free = account?.stocks[loan.asset] ?? 0n;
   const all = repayAllAmount(loan);
   const paysAll = amount >= loan.health.debt;
-  const id = loan.id;
+  const it = goods(loan.asset);
 
   const pick = (next: Action) => {
     setAction(next);
@@ -76,7 +82,7 @@ export function LoanCard({ loan, stock }: { loan: Loan; stock: Stock }) {
       <header>
         <div>
           <h2>
-            Loan {String(id)}: {shares(loan.collateral)} {stock.ticker} shares
+            {loanName(loan)}: {quantity(stock, shares(loan.collateral))}
           </h2>
           <p>
             <i data-state={state} aria-hidden /> {STATE_TEXT[state]}
@@ -88,6 +94,7 @@ export function LoanCard({ loan, stock }: { loan: Loan; stock: Stock }) {
       <div className="loan-body">
         <div>
           <DropScale
+            digits={stock.digits}
             price={stock.quote.price}
             call={priceAt(loan.health.debt, loan.collateral, loan.risk.call_ltv)}
             hard={priceAt(loan.health.debt, loan.collateral, loan.risk.hard_ltv)}
@@ -97,7 +104,7 @@ export function LoanCard({ loan, stock }: { loan: Loan; stock: Stock }) {
               ['Due', when(loan.due)],
               ['Borrowed', dollars(loan.principal)],
               ['Fee so far', dollars(loan.health.debt - loan.principal)],
-              ['Shares are worth', dollars(loan.health.collateral_value)],
+              [isXlm(loan.asset) ? 'The XLM is worth' : 'Shares are worth', dollars(loan.health.collateral_value)],
             ]}
           />
           <ReminderLinks loan={loan} />
@@ -109,8 +116,8 @@ export function LoanCard({ loan, stock }: { loan: Loan; stock: Stock }) {
             onChange={pick}
             options={[
               { value: 'repay', text: 'Repay' },
-              { value: 'add', text: 'Add shares' },
-              { value: 'take', text: 'Take shares out' },
+              { value: 'add', text: `Add ${it}` },
+              { value: 'take', text: `Take ${it} out` },
               { value: 'sell', text: 'Sell to close' },
             ]}
           />
@@ -136,8 +143,8 @@ export function LoanCard({ loan, stock }: { loan: Loan; stock: Stock }) {
                 busyText="Repaying"
                 disabled={amount === 0n || amount > usd}
                 onClick={() =>
-                  run('repay', paysAll ? 'Loan repaid. Your shares are back.' : 'Repayment received.', (s) =>
-                    repay(s, id, amount),
+                  run('repay', paysAll ? `Loan repaid. Your ${it} ${isXlm(loan.asset) ? 'is' : 'are'} back.` : 'Repayment received.', (s) =>
+                    repay(s, loan, amount),
                   ).then(finish)
                 }
               >
@@ -148,30 +155,30 @@ export function LoanCard({ loan, stock }: { loan: Loan; stock: Stock }) {
           {action === 'add' && (
             <>
               <AmountField
-                label="Shares to add"
+                label={isXlm(loan.asset) ? 'XLM to add' : 'Shares to add'}
                 unit={stock.ticker}
                 value={text}
                 onChange={setText}
                 invalid={amount > free}
                 onMax={() => setText(amountText(free))}
-                hint={`You have ${shares(free)} ${stock.ticker} shares outside loans.`}
+                hint={isXlm(loan.asset) ? `You can add ${shares(free)} XLM. The rest covers your account and fees.` : `You have ${shares(free)} ${stock.ticker} shares outside loans.`}
               />
               <ActionButton
                 method="add_collateral"
-                busyText="Adding shares"
+                busyText={`Adding ${it}`}
                 disabled={amount === 0n || amount > free}
                 onClick={() =>
-                  run('add_collateral', 'Shares added.', (s) => addShares(s, id, amount)).then(finish)
+                  run('add_collateral', isXlm(loan.asset) ? 'XLM added.' : 'Shares added.', (s) => addShares(s, loan, amount)).then(finish)
                 }
               >
-                Add shares
+                Add {it}
               </ActionButton>
             </>
           )}
           {action === 'take' && (
             <>
               <AmountField
-                label="Shares to take out"
+                label={isXlm(loan.asset) ? 'XLM to take out' : 'Shares to take out'}
                 unit={stock.ticker}
                 value={text}
                 onChange={setText}
@@ -180,15 +187,15 @@ export function LoanCard({ loan, stock }: { loan: Loan; stock: Stock }) {
               />
               <ActionButton
                 method="withdraw_collateral"
-                busyText="Taking shares out"
+                busyText={`Taking ${it} out`}
                 disabled={amount === 0n || amount >= loan.collateral}
                 onClick={() =>
-                  run('withdraw_collateral', 'Shares are back in your wallet.', (s) =>
-                    takeShares(s, id, amount),
+                  run('withdraw_collateral', isXlm(loan.asset) ? 'The XLM is back in your wallet.' : 'Shares are back in your wallet.', (s) =>
+                    takeShares(s, loan, amount),
                   ).then(finish)
                 }
               >
-                Take shares out
+                Take {it} out
               </ActionButton>
             </>
           )}
@@ -199,19 +206,19 @@ export function LoanCard({ loan, stock }: { loan: Loan; stock: Stock }) {
                   ? 'Asking the desk for a price'
                   : canSell
                     ? `Sells about ${shares(toSell)} ${stock.ticker} to pay the whole debt and returns about ${shares(loan.collateral - toSell)}. It stops if more than ${shares(maxSell)} would be needed.`
-                    : 'The desk cannot buy enough shares to pay this debt right now, or it has no fresh price.'}
+                    : 'The desk cannot buy enough to pay this debt right now, or it has no fresh price.'}
               </p>
               <ActionButton
                 method="sell_to_repay"
                 busyText="Selling and repaying"
                 disabled={!canSell}
                 onClick={() =>
-                  run('sell_to_repay', 'Loan closed. The rest of your shares are back.', (s) =>
-                    sellToRepay(s, id, maxSell),
+                  run('sell_to_repay', `Loan closed. The rest of your ${it} ${isXlm(loan.asset) ? 'is' : 'are'} back.`, (s) =>
+                    sellToRepay(s, loan, maxSell),
                   )
                 }
               >
-                Sell shares and close the loan
+                Sell {it} and close the loan
               </ActionButton>
             </>
           )}

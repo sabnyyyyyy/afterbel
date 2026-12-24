@@ -269,6 +269,7 @@ select { min-height: 46px; padding: 0 12px; border: 1px solid #a9b8ac; border-ra
 .field-box span { padding-right: 6px; color: var(--muted); font-weight: 600; }
 .choice > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .choice label { position: relative; flex: 1 1 84px; cursor: pointer; }
+@media (max-width: 520px) { .choice > div:has(> :nth-child(4)) > label { flex-basis: 40%; } }
 .choice input { position: absolute; opacity: 0; }
 .choice label > span { display: grid; gap: 1px; align-content: center; min-height: 48px; padding: 8px 14px; border: 1px solid #a9b8ac; border-radius: 10px; }
 .choice b { font-weight: 650; }

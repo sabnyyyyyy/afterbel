@@ -24,6 +24,17 @@ Stellar testnet. Tidak ada yang di mainnet. Kode wasm keempat jenis kontrak di b
 
 Biaya 0,25% untuk 7 hari dan 1% untuk 30 hari. Angka-angka ini **asumsi**, belum dikalibrasi dengan data harga.
 
+## live: pool XLM, harga Reflector
+
+| Kontrak | Alamat | Hash wasm |
+|---|---|---|
+| reflector-guard | [`CDA2SRKOZQXM7CCPQO2INUZ7UEPTWU5HQ5UWF3LOBENH3UZOWWCJEJLY`](https://stellar.expert/explorer/testnet/contract/CDA2SRKOZQXM7CCPQO2INUZ7UEPTWU5HQ5UWF3LOBENH3UZOWWCJEJLY) | `78be8fa2…e2a2` |
+| stock-desk | [`CDOIKWGHLB5M2R3CHUPERJNZOHYBGUFHA2TO5OGQA4R42XINZJWKVD65`](https://stellar.expert/explorer/testnet/contract/CDOIKWGHLB5M2R3CHUPERJNZOHYBGUFHA2TO5OGQA4R42XINZJWKVD65) | `1d6b6c07…2e6c` |
+| loan-book | [`CB4NOBR3FHRZ35WWBPFCKUKVCIBC6GUD2WHBTTTRZJLMFJ76J2SQGCMM`](https://stellar.expert/explorer/testnet/contract/CB4NOBR3FHRZ35WWBPFCKUKVCIBC6GUD2WHBTTTRZJLMFJ76J2SQGCMM) | `422f052f…ec00` |
+| Reflector (bukan milik kita) | [`CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63`](https://stellar.expert/explorer/testnet/contract/CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63) | |
+
+Pinjam sampai 35%, margin call 50%, batas keras 65%, batas total pinjaman $80.000. Harga paling lama 15 menit, dan lompatan di atas 10% menunggu putaran berikutnya. Pool diisi 100.000 tUSD oleh kita. Deploy ulang: `node ops/deploy-xlm.mjs --replace`.
+
 ## stress: harga simulasi
 
 Alamatnya di [deployments/stress.json](../deployments/stress.json). Masa perbaikan dan tenor dipendekkan menjadi detik supaya margin call dan likuidasi bisa diuji. Jangan dipakai sebagai bukti harga pasar.

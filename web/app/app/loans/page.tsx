@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { LoanCard } from '@/components/loan-card';
 import { useChain } from '@/components/provider';
+import { stockOf } from '@/lib/loan-math';
+import { loanName } from '@/lib/words';
 
 export default function Loans() {
   const { market, account, address, connect } = useChain();
@@ -11,7 +13,7 @@ export default function Loans() {
       <div className="page-head">
         <div>
           <h1>Loans</h1>
-          <p>Repaying and adding shares work at any hour.</p>
+          <p>Repaying and topping up work at any hour.</p>
         </div>
         <Link className="button" href="/app/borrow">
           New loan
@@ -37,9 +39,9 @@ export default function Loans() {
         <div className="stack">
           {account.loans.map((loan) => (
             <LoanCard
-              key={String(loan.id)}
+              key={loanName(loan)}
               loan={loan}
-              stock={market.stocks.find((s) => s.token === loan.asset)!}
+              stock={stockOf(market, loan.asset)}
             />
           ))}
         </div>

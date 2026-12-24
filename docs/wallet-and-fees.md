@@ -68,6 +68,10 @@ Periksa hasilnya:
 stellar contract invoke --id CDRKFA63SM6LKOTCVESU32ICLOXYB3YSCOSC4YZN22KOK6V726OBLN4J --source-account stockloan-admin --network testnet --send no -- treasury
 ```
 
+## Fee dari pinjaman XLM
+
+Pool XLM adalah kontrak terpisah dengan fee dan wallet penerimanya sendiri. Pakai perintah yang sama dengan `--id CB4NOBR3FHRZ35WWBPFCKUKVCIBC6GUD2WHBTTTRZJLMFJ76J2SQGCMM`. Kalau wallet penerima diganti, ganti di kedua kontrak.
+
 ## Kontrak lama
 
 Kontrak sebelum 24 Des 2026 22:19 WIB tidak punya bagian platform. Fee dari pinjaman yang masih terbuka di sana dibagi 80% lender dan 20% cadangan.

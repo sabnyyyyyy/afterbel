@@ -62,18 +62,18 @@ if (part === 'open') {
   }
   const before = (await wallet()).stocks[tesla];
   const most = maxBorrow(stock, usd(2), term, all, stock.risk.open_ltv);
-  await assert.rejects(chain.borrow(me, tesla, usd(2), most + usd(5), 0), (e) => /more than these shares/.test(explain(e, 'borrow')));
+  await assert.rejects(chain.borrow(me, tesla, usd(2), most + usd(5), 0), (e) => /more than this can back/.test(explain(e, 'borrow')));
   note('refused: borrowing above the open-market limit', { contractError: 9 });
   await step(`borrow ${show(most - usd(1))} against 2 shares`, chain.borrow(me, tesla, usd(2), most - usd(1), 0));
   let loan = (await wallet()).loans.at(-1);
-  await step('add 1 share', chain.addShares(me, loan.id, usd(1)));
-  await step('repay 100', chain.repay(me, loan.id, usd(100)));
+  await step('add 1 share', chain.addShares(me, loan, usd(1)));
+  await step('repay 100', chain.repay(me, loan, usd(100)));
   loan = (await wallet()).loans.find((l) => l.id === loan.id);
-  await step('repay the rest', chain.repay(me, loan.id, repayAllAmount(loan)));
+  await step('repay the rest', chain.repay(me, loan, repayAllAmount(loan)));
   assert.equal((await wallet()).stocks[tesla], before, 'all shares are back');
   const { platform, treasury } = (await market()).all;
   assert.ok(platform > 0n, 'the platform earned its share');
-  await step(`send the platform share of ${show(platform)} to ${treasury.slice(0, 4)}…${treasury.slice(-4)}`, chain.claimPlatformFees(me));
+  await step(`send the platform share of ${show(platform)} to ${treasury.slice(0, 4)}…${treasury.slice(-4)}`, chain.claimPlatformFees(me, tesla));
   assert.equal((await market()).all.platform, 0n);
   await step('buy TSLA for 100', chain.buy(me, tesla, usd(100), ((await chain.quoteBuy(tesla, usd(100))) * 99n) / 100n));
   await step('sell 0.2 TSLA', chain.sell(me, tesla, usd(0.2), ((await chain.quoteSell(tesla, usd(0.2))) * 99n) / 100n));
@@ -81,7 +81,7 @@ if (part === 'open') {
 } else {
   const shares = usd(1);
   const most = maxBorrow(stock, shares, term, all, stock.risk.closed_ltv);
-  await assert.rejects(chain.borrow(me, tesla, shares, most + usd(5), 0), (e) => /more than these shares/.test(explain(e, 'borrow')));
+  await assert.rejects(chain.borrow(me, tesla, shares, most + usd(5), 0), (e) => /more than this can back/.test(explain(e, 'borrow')));
   note('refused: borrowing above the lower closed-market limit', { contractError: 9 });
   await step(`borrow ${show(most - usd(1))} against 1 share`, chain.borrow(me, tesla, shares, most - usd(1), 0));
   const loan = (await wallet()).loans.at(-1);
@@ -96,7 +96,7 @@ if (part === 'open') {
       return errorCode(e) === 8;
     });
   }
-  await step('repay in full while the market is closed', chain.repay(me, loan.id, repayAllAmount(loan)));
+  await step('repay in full while the market is closed', chain.repay(me, loan, repayAllAmount(loan)));
   assert.ok(!(await wallet()).loans.some((l) => l.id === loan.id));
 }
 

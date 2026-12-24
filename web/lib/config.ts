@@ -6,6 +6,8 @@ export const PRODUCT = 'Afterbell';
 /** `NEXT_PUBLIC_DEPLOYMENT=stress` points a local build at the simulated-price copy. */
 export const SIMULATED = process.env.NEXT_PUBLIC_DEPLOYMENT === 'stress';
 export const { contracts, stocks } = SIMULATED ? stress : live;
+/** Loans against XLM live in a second, separate pool with prices from Reflector. */
+export const xlm = SIMULATED ? undefined : live.xlm;
 
 export const RPC_URL =
   process.env.NEXT_PUBLIC_STELLAR_RPC_URL ?? 'https://soroban-testnet.stellar.org';

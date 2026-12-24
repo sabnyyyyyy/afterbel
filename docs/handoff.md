@@ -31,5 +31,5 @@ Uji tombol website tanpa wallet: `npm run test:wallet`, langkahnya di bagian ata
 1. `node ops/live-flow.mjs closed` (menunggu 01:00 WIB). Hasilnya ke `docs/evidence/live-*.json`; salin hash-nya ke `transaction-test-plan.md`. Uji `open` lolos lagi di kontrak baru dan sengaja menyisakan satu pinjaman 7 hari yang melewati libur bursa.
 2. Laporan akhir Phase 2.
 3. Keputusan pengguna: di mana publisher dan keeper dijalankan selama penjurian. Sekarang keduanya hanya hidup di laptop ini.
-4. Phase 3: tombol kalender selesai (`web/lib/reminder.ts`), belum di-commit. XLM menunggu persetujuan [rancangan](xlm-reflector-plan.md).
+4. Phase 3 selesai: kalender (`web/lib/reminder.ts`), bagian platform, dan pool XLM (`contracts/reflector-guard`, `ops/deploy-xlm.mjs`, `ops/xlm-flow.mjs`). Alamat pool XLM ada di `xlm` dalam `deployments/live.json`.
 5. Phase 4: pemeriksaan keamanan dan penyalahgunaan, clone bersih, bahan submit.

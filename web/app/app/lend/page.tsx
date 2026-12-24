@@ -90,25 +90,34 @@ export default function Lend() {
           <p className="hint">
             Fees reach lenders over 7 days after a borrower pays them. If a loan cannot be covered by
             its shares, the reserve pays first and lenders share the rest of the loss.
+            {market.xlm && ' Loans against XLM use a separate pool that takes no deposits yet.'}
           </p>
         </section>
       </div>
-      {account?.address === market.treasury && (
-        <section className="card platform">
-          <div>
-            <h2>Platform fees</h2>
-            <p className="hint">Only you see this. The money always goes to this wallet.</p>
-          </div>
-          <p className="figure">{dollars(market.platform)}</p>
-          <ActionButton
-            method="claim_platform_fees"
-            busyText="Collecting"
-            disabled={market.platform === 0n}
-            onClick={() => run('claim_platform_fees', `You collected ${dollars(market.platform)}.`, claimPlatformFees)}
-          >
-            Collect
-          </ActionButton>
-        </section>
+      {[market, market.xlm].map(
+        (pool) =>
+          pool &&
+          account?.address === pool.treasury && (
+            <section className="card platform" key={pool.stocks[0].token}>
+              <div>
+                <h2>{pool === market ? 'Platform fees from stock loans' : 'Platform fees from XLM loans'}</h2>
+                <p className="hint">Only you see this. The money always goes to this wallet.</p>
+              </div>
+              <p className="figure">{dollars(pool.platform)}</p>
+              <ActionButton
+                method="claim_platform_fees"
+                busyText="Collecting"
+                disabled={pool.platform === 0n}
+                onClick={() =>
+                  run('claim_platform_fees', `You collected ${dollars(pool.platform)}.`, (s) =>
+                    claimPlatformFees(s, pool.stocks[0].token),
+                  )
+                }
+              >
+                Collect
+              </ActionButton>
+            </section>
+          ),
       )}
     </>
   );
