@@ -4,42 +4,67 @@ Semua di Stellar **testnet**. Dua uji di bawah memakai salinan kontrak terpisah 
 
 ## Siklus lengkap: `npm run stress`
 
-Selesai 2026-12-24T10:36:33.011Z. Loan book `CC6F7V5OOQBJO7HDJCSASOAP3JF2EBDLVJA4ITMWESLIAWKHOYFHOZ7K`.
+Selesai 2026-12-24T15:17:08.865Z, dengan pembagian biaya 80/10/10. Loan book `CCRGM46KYHWKMRX5QONCVKAGOV5HWLUAZDBZCUZSFJNYJXBEXZGHZAQ4`.
 
 | Langkah | Bukti |
 |---|---|
-| market opened (simulated session) | [62c8ecb142…](https://stellar.expert/explorer/testnet/tx/62c8ecb1421ea023bd5df1d2f6dbf4804e55e7732d56c60153335094a4c76978) |
-| price 100 accepted | [ce4a0e731a…](https://stellar.expert/explorer/testnet/tx/ce4a0e731a8aa09e56c9fab43038e4cab05a6ea5acd58477cd50e40eed4b0e97) |
-| loan 1: 1000 against 40 shares | [065fa6328f…](https://stellar.expert/explorer/testnet/tx/065fa6328f1c6b3be11e95760c6952b1a2c5dc0e0242fc794eda6692f48254c5) |
-| loan 3: 2900 against 60 shares | [ea7617ec61…](https://stellar.expert/explorer/testnet/tx/ea7617ec6118e903d2ee3b42b25202faf063e03ac53d3a962a0352d37fdb3925) |
-| loan 4: 2900 against 60 shares | [9cffbc66a4…](https://stellar.expert/explorer/testnet/tx/9cffbc66a4c1bac697de3714ed4fd6dba5dcf41cc3296e155f9e956c72e66b48) |
-| loan 2: 2900 against 60 shares | [b19bdb7b20…](https://stellar.expert/explorer/testnet/tx/b19bdb7b20efbd72e245cde7bcb4e3c4caff4f7c006e456b4ece41f59a69e801) |
-| loan 5: 2900 against 60 shares | [bd882a8387…](https://stellar.expert/explorer/testnet/tx/bd882a838732d1fbb870bffa9e547cc029f91467838c02a1fb356271b576a6dc) |
-| loan 3 repaid: 2900.02 | [b63858ce62…](https://stellar.expert/explorer/testnet/tx/b63858ce6202de01e1dafabc82959ba7ccf857312fa9ede8c3682f9847781a93) |
-| loan 4 closed by selling 29.09 shares | [eeca8d68af…](https://stellar.expert/explorer/testnet/tx/eeca8d68af12dd93973e88deedf8608c73797bffec1dd4e56cee15cb645c6955) |
-| price 91 accepted | [7f6028e8a2…](https://stellar.expert/explorer/testnet/tx/7f6028e8a2bc1ef599a6805075abe77ad707d332f994e1eaca9bca40cfe2ce20) |
-| price 83 accepted | [63bfd9f445…](https://stellar.expert/explorer/testnet/tx/63bfd9f44578991a941fe8fe5d4a211ad50d89fadebbd1287de41ab47689c95d) |
-| price 75 accepted | [1bb5a829c8…](https://stellar.expert/explorer/testnet/tx/1bb5a829c81e23bd7fa83e7921667864a0c2d7e8cc4c3c2beba7cbfb155f914d) |
-| price 73 accepted | [96a014d61b…](https://stellar.expert/explorer/testnet/tx/96a014d61ba49d02fae758b847e90eda8c920b43907ac7d9e0d7143d29a6622d) |
+| price 14.24 accepted | [7f3f3e09bc…](https://stellar.expert/explorer/testnet/tx/7f3f3e09bc1ead02d37fe2fa1dc023d8c59aecba23f9915680469328b5e657a5) |
+| price 15.52 accepted | [cd5f91034c…](https://stellar.expert/explorer/testnet/tx/cd5f91034cf2931dee9d923bde168e6264fc1c7cdb97e65dec6703f55ff1c470) |
+| price 16.92 accepted | [e4b29db887…](https://stellar.expert/explorer/testnet/tx/e4b29db887a0e6c0384fe3264c582e19de2f5480c9dda1a934089066cfcd6bf6) |
+| price 18.44 accepted | [e5ffff20b1…](https://stellar.expert/explorer/testnet/tx/e5ffff20b123e07d6f122e9f816f9dccd9ce34ea7ec498434ef878c60c09135c) |
+| price 20.1 accepted | [b299f98c0e…](https://stellar.expert/explorer/testnet/tx/b299f98c0eae01ec15eece6b7a3fcf9db8aedd59d174fa29a93bfea07c2979a3) |
+| price 21.91 accepted | [8d805a39ff…](https://stellar.expert/explorer/testnet/tx/8d805a39ff171e719a043442997cc209d478181d27e9d8d90eac062720a20123) |
+| price 23.88 accepted | [c3bd789f82…](https://stellar.expert/explorer/testnet/tx/c3bd789f829065109db7a70b8d09d660433d69303fcc489c594f288aefde8bbb) |
+| price 26.03 accepted | [4875601849…](https://stellar.expert/explorer/testnet/tx/4875601849230950b9f5bbb9f527ebb555bb43d32fadf36bc5f9a326ca3bef56) |
+| price 28.37 accepted | [7794130023…](https://stellar.expert/explorer/testnet/tx/7794130023f057a3d3ef7e426c050f3599bd2ba55190ed5cbc5746c09423a4fa) |
+| price 30.92 accepted | [6665e35c3d…](https://stellar.expert/explorer/testnet/tx/6665e35c3d6a38e157da588f05b6bb0cf4576ce844351bdbba91332abf564564) |
+| price 33.7 accepted | [0cfc0fb47f…](https://stellar.expert/explorer/testnet/tx/0cfc0fb47ffa68fc870da32d46f9c4215698e76c38dedbdb4733ac9455a5156d) |
+| price 36.73 accepted | [743d258098…](https://stellar.expert/explorer/testnet/tx/743d25809832fc53bd72d698a6e86d4a9510ab1d2c2c333ddf83945cbdfc0ed4) |
+| price 40.04 accepted | [b28fe6329f…](https://stellar.expert/explorer/testnet/tx/b28fe6329ff7086816116e64265938d017526c4cb5fadca6843097b5db70742b) |
+| price 43.64 accepted | [d7c02100a5…](https://stellar.expert/explorer/testnet/tx/d7c02100a5d4f70938e33160a9c500d1ad9aa1b633d13f1d7f7ba17fe4b38b42) |
+| price 47.57 accepted | [c03c961221…](https://stellar.expert/explorer/testnet/tx/c03c9612218ce8b88c970cec0358f5627d021872ea4c40c5be2f81d9cc97c0c2) |
+| price 51.85 accepted | [bc3b6b1e35…](https://stellar.expert/explorer/testnet/tx/bc3b6b1e3503996b43d23e966f8d1ddf5f284802dc9e8c0113995f31accca18f) |
+| price 56.52 accepted | [23806646b0…](https://stellar.expert/explorer/testnet/tx/23806646b06374acfb045151298a54bfce0350a3d5894044fde8b910ba812abc) |
+| price 61.61 accepted | [94c5b44704…](https://stellar.expert/explorer/testnet/tx/94c5b44704cc817a0579171f4de2f05d6682cdd8d9b6d24c35de3314da8e015c) |
+| price 67.15 accepted | [824ffb689e…](https://stellar.expert/explorer/testnet/tx/824ffb689e9ce50a24a0d19ea18f138e4a2cce1b66a2d70a27f9243b5bdd3d09) |
+| price 73.19 accepted | [df803e9f88…](https://stellar.expert/explorer/testnet/tx/df803e9f88ba085e155b3744c0a89dd7646ef135469568c3deb8346d162ba14b) |
+| price 79.78 accepted | [e2e7f508ff…](https://stellar.expert/explorer/testnet/tx/e2e7f508ff6aaa7e51b4c08b38990da7c9ee271050917aa8d2bea73c33c5d33f) |
+| price 86.96 accepted | [6513fc882b…](https://stellar.expert/explorer/testnet/tx/6513fc882bc9f76a152ec34d5a25ee0636b45c674eb53624a46d216d671b9d7f) |
+| price 94.79 accepted | [1f96544155…](https://stellar.expert/explorer/testnet/tx/1f965441553a795e77b4acc261a592fce48a6abc31303420d2f1dc3b40a761bc) |
+| price 100 accepted | [79cbb2a958…](https://stellar.expert/explorer/testnet/tx/79cbb2a958203d89e3923e64ec780889976e56ccd74de7f08a3589a807f84055) |
+| loan 3: 2900 against 60 shares | [7c30c281ed…](https://stellar.expert/explorer/testnet/tx/7c30c281eda5bbb0f83f2ac977f1669211fac61b360fdd906372afeee5ccbf78) |
+| loan 1: 2900 against 60 shares | [a64f5e8507…](https://stellar.expert/explorer/testnet/tx/a64f5e85075e529c87ca1ba2c6666e017700e060702f09c3adb760a4e2a92d0d) |
+| loan 2: 1000 against 40 shares | [87171b2065…](https://stellar.expert/explorer/testnet/tx/87171b2065c95d7e63198fb6e8b9e0dad9b80d10cb7e2c53fdd844c4121b4472) |
+| loan 5: 2900 against 60 shares | [20a42a9069…](https://stellar.expert/explorer/testnet/tx/20a42a9069e77923cf6dc0ec90fef148ac7c9c5c6646fbc56b112d0ed6a6f260) |
+| loan 4: 2900 against 60 shares | [fccfff5805…](https://stellar.expert/explorer/testnet/tx/fccfff5805927fd81807579b08838b8148feb0e0e5ba846fedc43fc32452f975) |
+| loan 1 repaid: 2900.03 | [92457833ac…](https://stellar.expert/explorer/testnet/tx/92457833ac628a7b5a98f7fb4bb0f7011a741542d1db570743ea67ae8c24031b) |
+| loan 5 closed by selling 29.09 shares | [ecdeb0bdad…](https://stellar.expert/explorer/testnet/tx/ecdeb0bdad8e84a9061109c25d250e988f6c378b805d86f3895971996622ddaa) |
+| price 91 accepted | [bd2388857b…](https://stellar.expert/explorer/testnet/tx/bd2388857bb6aaa79f42b99beed38908701214700d9dba78c6799524a6ce0a24) |
+| price 83 accepted | [94633290db…](https://stellar.expert/explorer/testnet/tx/94633290dbea1cce9b27a0d72d74c9c510eb8431f6f8aab7a1a1b651fc607a39) |
+| price 75 accepted | [9ce2d4b8b8…](https://stellar.expert/explorer/testnet/tx/9ce2d4b8b857e24b3776579a2c16f511002224cde53e4c6338fc787d0def41e8) |
+| price 73 accepted | [7d9cd609b3…](https://stellar.expert/explorer/testnet/tx/7d9cd609b3f736946ddc7fcf4b2b7000b00a046e2238c7d607e5ba2e85031fed) |
 | refused: liquidation before a margin call | Ditolak saat simulasi, kode 15 |
-| margin_call loan 2 | [5501468d08…](https://stellar.expert/explorer/testnet/tx/5501468d08281ecaa2187de61327c923d1944d522ae524f4e0279615e6a02c18) |
-| margin_call loan 5 | [0a6c5bc980…](https://stellar.expert/explorer/testnet/tx/0a6c5bc98076174c17eab56ceccfd3c3aba8e7b1e3d0f438d8d650a41de9b7da) |
+| margin_call loan 3 | [d636fabe4e…](https://stellar.expert/explorer/testnet/tx/d636fabe4e36ed155488110af4d638b88f4158a351ddf407ea84ad69392e7f23) |
+| margin_call loan 4 | [ef72000577…](https://stellar.expert/explorer/testnet/tx/ef72000577e01bdef04405c40d2a1488f82736e4a270d32820f7349de2ee4f48) |
 | refused: liquidation during the cure period | Ditolak saat simulasi, kode 16 |
-| loan 2 cured with 20 more shares | [6aeba080f8…](https://stellar.expert/explorer/testnet/tx/6aeba080f89ddd928944d1a73ee93c3fc36fc41f749b3f2fe8f4274e8b8306f3) |
-| liquidate loan 5: 1495.12 for 21.51 shares | [2450b50f4f…](https://stellar.expert/explorer/testnet/tx/2450b50f4f2738e3bcebc436edf44c209460c456802a9d99faf6eb98d833075a) |
-| margin_call loan 1 | [b20d02fb97…](https://stellar.expert/explorer/testnet/tx/b20d02fb97be1e067826057ebb6049a51034636b2c13bfd4fd667ad72a94343a) |
-| liquidate loan 1: 1016.00 for 14.61 shares | [f6f3ac35b4…](https://stellar.expert/explorer/testnet/tx/f6f3ac35b49d7dc77db37af2b40d42d0cc64aff0d1d60a17a9e2f1199acee7ac) |
-| loan 5 healthy again, kept 38.49 of 60 shares | Dibaca dari kontrak |
-| overdue loan 1 closed, borrower holds 85.39 of 100 shares | Dibaca dari kontrak |
-| keeper sold 36.12 shares for 2628.76 | [7681d33693…](https://stellar.expert/explorer/testnet/tx/7681d33693e66b420615d6831e89074de68fdc92963399c01602ca38c482faf1) |
-| price 44 HELD, waiting for confirmation | [6fd5973df9…](https://stellar.expert/explorer/testnet/tx/6fd5973df9ed56dc7e995b699467d79e1d1748ef715175fb707fb6c8d29d04c1) |
+| loan 3 cured with 20 more shares | [80a7eca7be…](https://stellar.expert/explorer/testnet/tx/80a7eca7beeda1ad4e97cc4369eabd65fd78a673cd0241ff76308f6a8972f679) |
+| liquidate loan 4: 1495.20 for 21.51 shares | [929b4298c3…](https://stellar.expert/explorer/testnet/tx/929b4298c35a4326c6bebc869f3a42a6a5f64f8b9a4b325ea28106965b08e9b6) |
+| margin_call loan 2 | [7436021dee…](https://stellar.expert/explorer/testnet/tx/7436021dee2c37b6b1c6c4c489af75fd25b1ae0465da99aae29af2c1b393c9cc) |
+| liquidate loan 2: 1018.00 for 14.64 shares | [556ebdded0…](https://stellar.expert/explorer/testnet/tx/556ebdded000101601fc07239b76c1fe25812699b53546568590c3736746775d) |
+| loan 4 healthy again, kept 38.49 of 60 shares | Dibaca dari kontrak |
+| overdue loan 2 closed, borrower holds 85.36 of 100 shares | Dibaca dari kontrak |
+| keeper sold 36.15 shares for 2630.95 | [bf45f0858d…](https://stellar.expert/explorer/testnet/tx/bf45f0858da0a38361f5fa1013d01d879453ed929e4acb2c20c2f41fd28f5e3b) |
+| price 44 HELD, waiting for confirmation | [bbde6b3fc7…](https://stellar.expert/explorer/testnet/tx/bbde6b3fc7405db219392798475c6df6d5f8f6542afecf588af519392ba296d0) |
 | refused: liquidation on an unconfirmed price | Ditolak saat simulasi, kode 7 |
-| price 44.2 accepted | [35d2b06347…](https://stellar.expert/explorer/testnet/tx/35d2b06347c3b7f91dfe059aa141067d4381bae0adedc426fbdde23117a1c907) |
-| liquidate loan 2: 2384.24 for 56.64 shares | [ffe7cb9498…](https://stellar.expert/explorer/testnet/tx/ffe7cb94984524bc32243bd1c1a1b8c67f8b9464566f2d074b7e78c12b36b342) |
-| liquidate loan 5: 1167.35 for 27.73 shares | [8d791fc078…](https://stellar.expert/explorer/testnet/tx/8d791fc0780c75171d20de3ed92c8367d485f46f647dc5e5c3a19766197ad025) |
-| bought 2.26 shares for 100 | [0cfb599737…](https://stellar.expert/explorer/testnet/tx/0cfb5997375ad344b3a28e08e021be6213ab8fb16aca07e3379d24b828076dd2) |
-| lender withdrew 1000.01 for 1000 pool shares | [4f2210abdb…](https://stellar.expert/explorer/testnet/tx/4f2210abdb18f9ef40d8c21f9f9608c2b611290b04721c8d1a84b2e68df50d31) |
-| pool balance equals cash plus reserve | Dibaca dari kontrak |
+| price 44.2 accepted | [91456133f8…](https://stellar.expert/explorer/testnet/tx/91456133f8a0bdb02eea9732cefd63b4989672c1688c215d6ab578dec1a244d9) |
+| liquidate loan 3: 2384.32 for 56.64 shares | [843a0cf67a…](https://stellar.expert/explorer/testnet/tx/843a0cf67a598b8c26b731a12cb4c3312f7ae408b1e1a25fe054952efe1eee64) |
+| liquidate loan 4: 1167.31 for 27.73 shares | [6fd7d38a08…](https://stellar.expert/explorer/testnet/tx/6fd7d38a087c5ad77a36e04177abf43bd89ea245df226766851e2e5b55f20d0b) |
+| bought 2.26 shares for 100 | [47f7e94d9c…](https://stellar.expert/explorer/testnet/tx/47f7e94d9c8c5efe6fec32c3650d9b771329b534e035f6717fd683010d1e8ea6) |
+| lender withdrew 1000.01 for 1000 pool shares | [2060306a21…](https://stellar.expert/explorer/testnet/tx/2060306a21d9441bddddc1d1ba403f648cf940d2dfb228eac9563205c600efb7) |
+| platform share claimed: 1.81 | [c4db576418…](https://stellar.expert/explorer/testnet/tx/c4db576418829818830bbf2c824f1085c46175145200ac198d4eee1be8c97c6c) |
+| pool balance equals cash, reserve and platform share | Dibaca dari kontrak |
+
+Hasil sebelum bagian platform ditambahkan ada di `docs/evidence/stress-run-before-platform-fee.json`.
 
 ## Kode transaksi website: `npm run test:web-flow`
 
@@ -137,11 +162,34 @@ Rekaman demo mengulang alurnya di website dengan wallet pengganti:
 
 MetaMask bawaan menolak testnet ([laporan terbuka](https://github.com/MetaMask/connect-stellar/issues/19)), jadi website memakai Stellar Snap ([web/lib/metamask.ts](../web/lib/metamask.ts)). Sebelumnya jalur ini diuji dengan MetaMask pengganti: [1aa11e4add…](https://stellar.expert/explorer/testnet/tx/1aa11e4add54cb9658a1fe2169e01435945d2cf58ff3bbb847b35a20c1285742).
 
+## Pengingat kalender
+
+24 Des 2026, wallet pengganti di browser, salinan `live`: pinjam $20 dengan jaminan 1 TSLA (pinjaman 6), lalu unduh `.ics` dan periksa tautan Google Calendar. Waktunya cocok dengan jatuh tempo di kontrak. Hash tidak dicatat. Kunci wallet itu sekali pakai, jadi pinjaman 6 tidak akan dilunasi dan akan jatuh tempo 31 Des 22:02 WIB.
+
+## Kontrak pinjaman baru dengan harga asli
+
+Setelah bagian platform ditambahkan. Loan book `CDRKFA63SM6LKOTCVESU32ICLOXYB3YSCOSC4YZN22KOK6V726OBLN4J`, harga Yahoo Finance quotes, one publisher.
+
+| Langkah | Bukti |
+|---|---|
+| TSLA 395.71 from 2026-12-24T15:14:57.000Z, market open | Dibaca dari kontrak |
+| refused: borrowing above the open-market limit | Ditolak saat simulasi, kode 9 |
+| borrow 315.45 against 2 shares | [49c1c085da…](https://stellar.expert/explorer/testnet/tx/49c1c085dae36448e694074c9503272a2c88918defe61d5ab656fec0ad9250e4) |
+| add 1 share | [7af1b3b6f5…](https://stellar.expert/explorer/testnet/tx/7af1b3b6f540aebe19c3661767616204da741f09793532961087273677831bb5) |
+| repay 100 | [ff1b6b2c63…](https://stellar.expert/explorer/testnet/tx/ff1b6b2c630bffa6c6ea7a116b57da7d67c8a4aab5a56da496f4e66e26f15da9) |
+| repay the rest | [344661dfeb…](https://stellar.expert/explorer/testnet/tx/344661dfeb324de56cd98e306c113acf3c1df79b75c8858a20b55d461ae91c46) |
+| send the platform share of 0.01 to GAFW…E6JT | [222ec0c453…](https://stellar.expert/explorer/testnet/tx/222ec0c4534629f2172c63806613f60fb692b5b4208b6187075d17298fd476e8) |
+| buy TSLA for 100 | [b69731ba5a…](https://stellar.expert/explorer/testnet/tx/b69731ba5aff80e3fa21674757ae6c8de07266f1218dd2d5cbeeacdcd473a5e1) |
+| sell 0.2 TSLA | [b66fc8bdbd…](https://stellar.expert/explorer/testnet/tx/b66fc8bdbdaefd5288a2cc164a799e2b3deb1188690185cb4b83a3fd48732803) |
+| borrow 250 against 2 shares, left open over the closure | [7c18efcd3d…](https://stellar.expert/explorer/testnet/tx/7c18efcd3d44b27126f7516d0e753f919ed24ab9cdcadb4a76cb6ef36ac8adca) |
+
 ## Belum diuji
 
 | Uji | Alasan |
 |---|---|
 | Wallet selain MetaMask | Belum ada yang dicoba dengan tanda tangan sungguhan |
+| Berkas `.ics` di aplikasi kalender dan penyimpanan di Google Calendar | Baru isi berkas dan tautannya yang diperiksa |
+| Pengingat margin call di browser | Baru unit test |
 | Bitget | Tidak terdeteksi di Edge pengguna; dokumentasi dukungan testnet-nya tidak ditemukan |
 | Aturan saat bursa tutup dengan harga asli | `ops/live-flow.mjs closed` menunggu bursa tutup 25 Des 01:00 WIB |
 | Margin call asli yang melewati malam atau akhir pekan | Butuh waktu nyata; logikanya diuji di unit test |

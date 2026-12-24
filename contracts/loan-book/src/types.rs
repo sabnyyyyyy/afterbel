@@ -52,6 +52,8 @@ pub struct Config {
     pub min_fee_seconds: u64,
     /// Share of fees kept to absorb losses.
     pub reserve_bps: u32,
+    /// Share of fees that belongs to the platform.
+    pub platform_bps: u32,
     pub max_utilization_bps: u32,
     /// Fees reach lenders gradually over this period.
     pub fee_vesting_seconds: u64,
@@ -99,6 +101,8 @@ pub struct Pool {
     pub cash: i128,
     pub principal: i128,
     pub reserve: i128,
+    /// The platform's share of fees, not yet claimed. Never lent and never used for losses.
+    pub platform: i128,
     pub shares: i128,
     pub vesting: i128,
     pub vesting_start: u64,
@@ -126,6 +130,7 @@ pub struct Health {
 #[contracttype]
 pub enum Key {
     Admin,
+    Treasury,
     Config,
     Pool,
     Paused,
@@ -228,6 +233,13 @@ pub struct Liquidated {
     pub seized: i128,
     pub collateral_left: i128,
     pub debt_left: i128,
+}
+
+#[contractevent]
+pub struct PlatformFeesClaimed {
+    #[topic]
+    pub treasury: Address,
+    pub usd: i128,
 }
 
 #[contractevent]

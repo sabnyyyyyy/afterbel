@@ -16,5 +16,7 @@
 | Harga saham asli | Wajib | 1 | Terkirim ke testnet; dipakai mulai bursa buka 24 Des 21:30 WIB |
 | Landing dan dashboard | Wajib | 1 | Berjalan lokal; dicek di browser desktop dan mobile |
 | Wallet | Wajib | 2 | Testnet. MetaMask sungguhan: sambung dan faucet. Langkah lain: wallet pengganti |
-| Harga XLM lewat Reflector | Tambahan | 3 | Belum |
-| Passkey tanpa private key di browser | Tambahan | 3 | Belum, perlu spike |
+| Bagian platform 10% dari biaya, dengan tombol tarik | Tambahan | 3 | Testnet, harga asli dan simulasi. Tombol tarik: browser dengan wallet pengganti |
+| Tambah tenggat pinjaman ke kalender | Tambahan | 3 | Tanggal jatuh tempo dicek di browser desktop dan mobile. Tenggat margin call: unit test |
+| Pinjaman jaminan XLM, harga Reflector | Tambahan | 3 | [Rancangan](xlm-reflector-plan.md), belum dibuat |
+| Passkey tanpa private key di browser | Tambahan | 3 | Disarankan tidak dikerjakan |

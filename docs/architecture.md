@@ -27,6 +27,7 @@ flowchart LR
 - **Waktu saja tidak menurunkan nilai jaminan.** Harga penutupan dipakai penuh sampai lima hari. Risikonya ditutup dengan batas pinjam yang lebih rendah saat bursa tutup.
 - **Lompatan harga ditahan, tidak dipotong.** Kontrak tidak pernah menyimpan angka yang bukan pengamatan.
 - **Batas risiko disalin ke tiap pinjaman.** Admin tidak bisa mengubah pinjaman yang berjalan. Kontrak tidak punya fungsi upgrade.
+- **Biaya dibagi 80% lender, 10% cadangan, 10% platform.** Bagian platform dicatat terpisah, tidak dipinjamkan, dan tidak menanggung kerugian. `claim_platform_fees` bisa dipanggil siapa pun tetapi hanya mengirim ke alamat `treasury`. Cadangan turun dari 20%, jadi lebih lambat terkumpul. Pembanding: Aave memakai konsep serupa, dengan [satu reserve di Avalanche 10%](https://dash.tools.aave.com/reserve/43114-0xb97ef9ef8734c71904d8002f8b6bc66dd9c48a6e-aave-v3/) dan [usulan 25% ke 30% untuk USDC.e](https://governance.aave.com/t/arfc-increase-bridged-usdc-reserve-factor-across-all-deployments/17787/5) (dibaca lewat hasil pencarian 24 Des 2026).
 - **Biaya sampai ke lender bertahap selama 7 hari**, supaya orang tidak bisa masuk sesaat sebelum pelunasan dan mengambil biayanya.
 - **Pembayaran menarik jumlah yang ditandatangani, lalu mengembalikan sisanya.** Utang bertambah tiap detik, jadi transfer sejumlah utang persis akan ditolak karena tidak cocok dengan tanda tangan. Ditemukan di testnet, bukan di unit test.
 - **Klien mendaftarkan enam nomor pinjaman berikutnya** ([ops/borrow-room.mjs](../ops/borrow-room.mjs)). Tanpa itu, dua orang yang meminjam bersamaan saling menggagalkan. Lebih dari enam peminjam di sela yang sama tetap bisa gagal dan harus mencoba lagi.
@@ -40,7 +41,7 @@ flowchart LR
 | Pihak | Bisa | Tidak bisa |
 |---|---|---|
 | Publisher | Menentukan harga dan jam bursa, jadi **bisa merugikan pengguna** | Mengambil dana langsung |
-| Admin | Menambah pasar, mengubah batas untuk pinjaman baru, menghentikan pinjaman baru, mengganti publisher, mengambil persediaan `stock-desk`, mencetak token uji | Mengambil dana pool, mengubah pinjaman berjalan, menghentikan pelunasan |
+| Admin | Menambah pasar, mengubah batas untuk pinjaman baru, menghentikan pinjaman baru, mengganti publisher, mengganti alamat penerima bagian platform, mengambil persediaan `stock-desk`, mencetak token uji | Mengambil dana pool, mengubah pinjaman berjalan, menghentikan pelunasan |
 | Keeper | Memulai margin call dan likuidasi sesuai aturan | Melewati masa perbaikan |
 
 Satu publisher dan satu admin hanya wajar untuk testnet.

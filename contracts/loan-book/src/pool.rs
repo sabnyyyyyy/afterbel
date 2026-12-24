@@ -46,15 +46,17 @@ pub fn usd_for(pool: &Pool, shares: i128, now: u64) -> i128 {
     mul_down(shares, assets(pool, now), pool.shares)
 }
 
-/// Book a payment. The fee part is split between the reserve and a vesting balance, so
-/// nobody can deposit just before a repayment and leave with someone else's fee.
+/// Book a payment. The fee is split between the reserve, the platform and lenders. The
+/// lenders' part goes to a vesting balance, so nobody can deposit just before a repayment and leave with someone else's fee.
 pub fn receive(pool: &mut Pool, config: &Config, principal: i128, fee: i128, now: u64) {
     pool.principal -= principal;
     pool.cash += principal;
     if fee > 0 {
         let to_reserve = mul_down(fee, config.reserve_bps as i128, BPS);
-        let to_lenders = fee - to_reserve;
+        let to_platform = mul_down(fee, config.platform_bps as i128, BPS);
+        let to_lenders = fee - to_reserve - to_platform;
         pool.reserve += to_reserve;
+        pool.platform += to_platform;
         pool.vesting = unvested(pool, now) + to_lenders;
         pool.vesting_start = now;
         pool.vesting_end = now + config.fee_vesting_seconds;

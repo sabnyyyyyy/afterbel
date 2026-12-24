@@ -30,7 +30,7 @@ pub struct LoanBook;
 
 #[contractimpl]
 impl LoanBook {
-    pub fn __constructor(env: Env, admin: Address, config: Config) {
+    pub fn __constructor(env: Env, admin: Address, treasury: Address, config: Config) {
         let terms_ok = !config.terms.is_empty()
             && config
                 .terms
@@ -38,7 +38,7 @@ impl LoanBook {
                 .all(|t| t.seconds > 0 && t.fee_bps > 0 && t.fee_bps as i128 <= BPS);
         if !terms_ok
             || config.min_loan <= 0
-            || config.reserve_bps as i128 > BPS
+            || config.reserve_bps as i128 + config.platform_bps as i128 > BPS
             || config.max_utilization_bps as i128 > BPS
             || config.fee_vesting_seconds == 0
         {
@@ -46,6 +46,7 @@ impl LoanBook {
         }
         let s = env.storage().instance();
         s.set(&Key::Admin, &admin);
+        s.set(&Key::Treasury, &treasury);
         s.set(&Key::Config, &config);
         s.set(&Key::Paused, &false);
         s.set(&Key::NextLoan, &1u64);
@@ -56,6 +57,7 @@ impl LoanBook {
                 cash: 0,
                 principal: 0,
                 reserve: 0,
+                platform: 0,
                 shares: 0,
                 vesting: 0,
                 vesting_start: 0,
@@ -101,6 +103,28 @@ impl LoanBook {
     pub fn set_paused(env: Env, paused: bool) {
         admin(&env).require_auth();
         env.storage().instance().set(&Key::Paused, &paused);
+    }
+
+    /// Change who receives the platform's share of fees.
+    pub fn set_treasury(env: Env, treasury: Address) {
+        admin(&env).require_auth();
+        env.storage().instance().set(&Key::Treasury, &treasury);
+        bump_instance(&env);
+    }
+
+    /// Send the platform's share of fees to the treasury. Anyone may call this: the money
+    /// can only go to that one address, and only this share can leave.
+    pub fn claim_platform_fees(env: Env) -> i128 {
+        let mut pool = pool::load(&env);
+        let usd = pool.platform;
+        require_positive(&env, usd);
+        pool.platform = 0;
+        pool::save(&env, &pool);
+        let treasury = Self::treasury(env.clone());
+        usd_client(&env).transfer(&env.current_contract_address(), &treasury, &usd);
+        bump_instance(&env);
+        PlatformFeesClaimed { treasury, usd }.publish(&env);
+        usd
     }
 
     // --------------------------------------------------------------- lenders
@@ -500,6 +524,11 @@ impl LoanBook {
 
     pub fn config(env: Env) -> Config {
         env.storage().instance().get(&Key::Config).unwrap()
+    }
+
+    /// Who receives the platform's share of fees.
+    pub fn treasury(env: Env) -> Address {
+        env.storage().instance().get(&Key::Treasury).unwrap()
     }
 
     pub fn pool(env: Env) -> Pool {

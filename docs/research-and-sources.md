@@ -47,7 +47,7 @@ Yang ada adalah fund indeks dengan akses terbatas.** Pencarian ini tidak bisa me
 
 | Sumber | Temuan | Status |
 |---|---|---|
-| Reflector testnet `CCYOZJCO...JRN63` | Live, XLM/USD terbaca. 16 aset, semuanya kripto atau stablecoin, **tanpa saham** | [P] dipanggil 24 Des |
+| Reflector testnet `CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63` | Live, XLM/USD terbaca. 16 aset, semuanya kripto atau stablecoin, **tanpa saham** | [P] dipanggil 24 Des |
 | RedStone testnet | BTC, ETH, XLM, USDC, PYUSD, SolvBTC. Tanpa saham | [P] [docs](https://developers.stellar.org/docs/data/oracles/oracle-providers) |
 | Pyth Pro | Punya feed saham dan verifier testnet `CAYFT5JE...MRU52`. Verifikasi on-chain permissionless, datanya butuh API key; docs Stellar menyebut trial 14 hari | [P] docs yang sama |
 | Pyth: apakah trial mencakup saham? | **Bertentangan.** Laporan forum menyebut HTTP 403 untuk saham; peserta lain berhasil settle TSLA bertanda tangan Pyth pada 21 Des di testnet | [S] [forum](https://dev-forum.pyth.network/t/pyth-pro-equity-entitlement-for-the-stocklana-hackathon-best-use-of-pyth-market-data/837); tx [bf60afd0](https://stellar.expert/explorer/testnet/tx/bf60afd00694e794d20ce96d3a4c0f66881e7f9c533b778692262c76938b33b8) dicek sukses [P], isi klaimnya dari README mereka [S] |

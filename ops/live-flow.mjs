@@ -71,6 +71,10 @@ if (part === 'open') {
   loan = (await wallet()).loans.find((l) => l.id === loan.id);
   await step('repay the rest', chain.repay(me, loan.id, repayAllAmount(loan)));
   assert.equal((await wallet()).stocks[tesla], before, 'all shares are back');
+  const { platform, treasury } = (await market()).all;
+  assert.ok(platform > 0n, 'the platform earned its share');
+  await step(`send the platform share of ${show(platform)} to ${treasury.slice(0, 4)}…${treasury.slice(-4)}`, chain.claimPlatformFees(me));
+  assert.equal((await market()).all.platform, 0n);
   await step('buy TSLA for 100', chain.buy(me, tesla, usd(100), ((await chain.quoteBuy(tesla, usd(100))) * 99n) / 100n));
   await step('sell 0.2 TSLA', chain.sell(me, tesla, usd(0.2), ((await chain.quoteSell(tesla, usd(0.2))) * 99n) / 100n));
   await step('borrow 250 against 2 shares, left open over the closure', chain.borrow(me, tesla, usd(2), usd(250), 0));
@@ -99,6 +103,6 @@ if (part === 'open') {
 mkdirSync('docs/evidence', { recursive: true });
 writeFileSync(
   `docs/evidence/live-${part}.json`,
-  `${JSON.stringify({ network: 'testnet', prices: 'Yahoo Finance quotes, one publisher', borrower: me.address, log }, null, 2)}\n`,
+  `${JSON.stringify({ network: 'testnet', prices: 'Yahoo Finance quotes, one publisher', loanBook: contracts.loanBook, borrower: me.address, log }, null, 2)}\n`,
 );
 console.log('PASS');

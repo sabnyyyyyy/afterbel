@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import { useChain } from '@/components/provider';
 import { ActionButton, AmountField, Choice, Rows } from '@/components/ui';
-import { deposit, withdraw } from '@/lib/chain';
+import { claimPlatformFees, deposit, withdraw } from '@/lib/chain';
+import { PRODUCT } from '@/lib/config';
 import { amountText, dollars, parseAmount, percent } from '@/lib/format';
 
 export default function Lend() {
@@ -31,7 +32,10 @@ export default function Lend() {
       <div className="page-head">
         <div>
           <h1>Lend dollars</h1>
-          <p>Your dollars fund loans. You earn 80% of the fees; the other 20% builds the reserve.</p>
+          <p>
+            Your dollars fund loans. Lenders earn {percent(10_000 - market.reserveBps - market.platformBps)} of the
+            fees, {percent(market.reserveBps)} builds the reserve and {percent(market.platformBps)} goes to {PRODUCT}.
+          </p>
         </div>
       </div>
       <div className="two">
@@ -89,6 +93,23 @@ export default function Lend() {
           </p>
         </section>
       </div>
+      {account?.address === market.treasury && (
+        <section className="card platform">
+          <div>
+            <h2>Platform fees</h2>
+            <p className="hint">Only you see this. The money always goes to this wallet.</p>
+          </div>
+          <p className="figure">{dollars(market.platform)}</p>
+          <ActionButton
+            method="claim_platform_fees"
+            busyText="Collecting"
+            disabled={market.platform === 0n}
+            onClick={() => run('claim_platform_fees', `You collected ${dollars(market.platform)}.`, claimPlatformFees)}
+          >
+            Collect
+          </ActionButton>
+        </section>
+      )}
     </>
   );
 }

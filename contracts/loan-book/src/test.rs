@@ -25,6 +25,7 @@ struct T {
     lender: Address,
     borrower: Address,
     keeper: Address,
+    treasury: Address,
 }
 
 fn risk() -> Risk {
@@ -91,11 +92,16 @@ fn setup() -> T {
         cure_open_seconds: 2 * HOUR,
         min_loan: 10 * UNIT,
         min_fee_seconds: DAY,
-        reserve_bps: 2_000,
+        reserve_bps: 1_000,
+        platform_bps: 1_000,
         max_utilization_bps: 9_000,
         fee_vesting_seconds: 7 * DAY,
     };
-    let book = LoanBookClient::new(&env, &env.register(LoanBook, (admin, config)));
+    let treasury = Address::generate(&env);
+    let book = LoanBookClient::new(
+        &env,
+        &env.register(LoanBook, (admin, treasury.clone(), config)),
+    );
     book.set_market(&stock.address, &risk(), &(1_000_000 * UNIT));
 
     let who = || Address::generate(&env);
@@ -115,6 +121,7 @@ fn setup() -> T {
         lender,
         borrower,
         keeper,
+        treasury,
     }
 }
 
@@ -144,7 +151,7 @@ impl T {
         let pool = self.book.pool();
         assert_eq!(
             self.usd.balance(&self.book.address),
-            pool.cash + pool.reserve,
+            pool.cash + pool.reserve + pool.platform,
             "every dollar is accounted for"
         );
         let (mut principal, mut collateral) = (0, 0);
@@ -159,7 +166,7 @@ impl T {
         assert_eq!(pool.principal, principal);
         assert_eq!(self.book.market(&self.stock.address).principal, principal);
         assert_eq!(self.stock.balance(&self.book.address), collateral);
-        assert!(pool.cash >= 0 && pool.reserve >= 0);
+        assert!(pool.cash >= 0 && pool.reserve >= 0 && pool.platform >= 0);
         assert!(pool.cash + pool.principal >= pool::unvested(&pool, self.env.ledger().timestamp()));
     }
 }
@@ -190,14 +197,62 @@ fn borrow_and_repay_returns_all_collateral_and_pays_lenders() {
     assert_eq!(code(t.book.try_loan(&id)), Error::UnknownLoan as u32);
     t.check_books();
 
-    // 20% of the fee stays in reserve, the rest reaches lenders over a week.
-    assert_eq!(t.book.pool().reserve, 25 * UNIT / 10);
+    // 10% of the fee stays in reserve, 10% is the platform's, and the rest reaches lenders
+    // over a week.
+    assert_eq!(t.book.pool().reserve, 125 * UNIT / 100);
+    assert_eq!(t.book.pool().platform, 125 * UNIT / 100);
     assert_eq!(t.book.pool_assets(), 100_000 * UNIT);
     t.at(BELL + 60 + 14 * DAY);
     let grown = t.book.pool_assets();
     assert!((0..=1).contains(&(grown - 100_010 * UNIT)));
     let shares = t.book.shares_of(&t.lender);
     assert_eq!(t.book.withdraw(&t.lender, &shares), grown);
+}
+
+#[test]
+fn platform_fees_go_only_to_the_treasury() {
+    let t = setup();
+    let nothing = Error::InvalidAmount as u32;
+    assert_eq!(code(t.book.try_claim_platform_fees()), nothing);
+    let id = t.loan();
+    t.at(BELL + 60 + 7 * DAY);
+    t.book.repay(&t.borrower, &id, &(9_999 * UNIT));
+    let (before, assets) = (t.book.pool(), t.book.pool_assets());
+
+    // Anyone may trigger it, without a signature, and it pays the treasury alone.
+    t.env.set_auths(&[]);
+    assert_eq!(t.book.claim_platform_fees(), before.platform);
+    assert_eq!(t.usd.balance(&t.treasury), before.platform);
+    assert_eq!(t.book.pool().platform, 0);
+    assert_eq!(t.book.pool().cash, before.cash);
+    assert_eq!(t.book.pool().reserve, before.reserve);
+    assert_eq!(t.book.pool_assets(), assets);
+    t.check_books();
+    assert_eq!(code(t.book.try_claim_platform_fees()), nothing);
+
+    // Only the admin can choose another treasury.
+    assert!(t.book.try_set_treasury(&t.keeper).is_err());
+    t.env.mock_all_auths();
+    t.book.set_treasury(&t.keeper);
+    assert_eq!(t.book.treasury(), t.keeper);
+}
+
+#[test]
+fn fee_shares_above_the_whole_fee_are_refused() {
+    let t = setup();
+    let config = |reserve_bps, platform_bps| Config {
+        reserve_bps,
+        platform_bps,
+        ..t.book.config()
+    };
+    let deploy = |c: Config| {
+        let args = (t.keeper.clone(), t.treasury.clone(), c);
+        std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            t.env.register(LoanBook, args)
+        }))
+    };
+    assert!(deploy(config(5_000, 5_000)).is_ok());
+    assert!(deploy(config(5_000, 5_001)).is_err());
 }
 
 #[test]
@@ -420,7 +475,8 @@ fn shortfall_hits_the_reserve_first_then_lenders() {
     let first = t.loan();
     t.book.repay(&t.borrower, &first, &(9_999 * UNIT));
     let reserve = t.book.pool().reserve;
-    assert!(reserve > 0);
+    let platform = t.book.pool().platform;
+    assert!(reserve > 0 && platform > 0);
     let id = t.book.borrow(
         &t.borrower,
         &t.stock.address,
@@ -447,6 +503,7 @@ fn shortfall_hits_the_reserve_first_then_lenders() {
     let loss = 5_000 * UNIT - paid;
     assert!(loss > 1_100 * UNIT);
     assert_eq!(t.book.pool().reserve, 0);
+    assert!(t.book.pool().platform >= platform, "never pays for losses");
     // Reserve first, then fees still vesting, and only then lenders.
     assert_eq!(t.book.pool_assets(), before + reserve + vesting - loss);
     assert!(t.book.loans_of(&t.borrower).is_empty());
@@ -659,6 +716,7 @@ fn random_run(seed: u64) {
                 let _ = t.book.try_sell_to_repay(&id, &i128::MAX);
                 let _ = t.book.try_withdraw(&t.lender, &amount);
                 let _ = t.book.try_deposit(&t.keeper, &amount);
+                let _ = t.book.try_claim_platform_fees();
             }
         }
         t.check_books();

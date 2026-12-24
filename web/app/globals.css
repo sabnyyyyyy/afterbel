@@ -285,6 +285,11 @@ select { min-height: 46px; padding: 0 12px; border: 1px solid #a9b8ac; border-ra
 .loan .advice { max-width: 60em; margin: 10px 0 22px; }
 .loan[data-state='called'], .loan[data-state='callable'] { border-color: var(--brass); }
 .loan[data-state='overdue'], .loan[data-state='liquidatable'] { border-color: var(--red); }
+.platform { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 28px; margin-top: 14px; }
+.platform > .figure { margin-left: auto; }
+.reminder { display: grid; gap: 6px; }
+.reminder h3 { font-size: 1rem; }
+.reminder > div { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
 .loan-body { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; }
 .loan-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-content: start; }
 .loan-actions .choice label { flex-basis: 120px; }

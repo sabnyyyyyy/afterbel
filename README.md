@@ -108,7 +108,7 @@ You lock 2 TSLA shares worth $788.04 and borrow $200 for 7 days.
 | You repay at the end | $200.50 |
 | A margin call can start if TSLA falls to | $182.27, which is 54% lower |
 
-Of the fee, 80% goes to lenders and 20% to a reserve that absorbs losses first.
+Of the fee, 80% goes to lenders, 10% to a reserve that absorbs losses first, and 10% to Afterbell. That last part is how the platform earns money: the borrower pays nothing extra, and the contract can send it only to the platform's own address.
 
 ## Website guide
 
@@ -117,7 +117,7 @@ Of the fee, 80% goes to lenders and 20% to a reserve that absorbs losses first.
 | Landing | `/` | Estimate a loan and see how a margin call plays out over a weekend |
 | Overview | `/app` | See debt, shares, trading hours for the next 7 days, and the most urgent thing to do |
 | Borrow | `/app/borrow` | Open a loan. Shows the fee, due date, and the prices that would cause trouble |
-| Loans | `/app/loans` | Repay, add shares, take shares out, or sell to close |
+| Loans | `/app/loans` | Repay, add shares, take shares out, sell to close, or put the deadline in your calendar |
 | Trade | `/app/trade` | Buy or sell test shares |
 | Lend | `/app/lend` | Deposit dollars in the pool or withdraw them |
 
@@ -181,7 +181,7 @@ flowchart LR
 
 | Contract | Job | Testnet address |
 |---|---|---|
-| `loan-book` | Pool, loans, margin calls, liquidations | [`CCDM3KQ7…E7P54`](https://stellar.expert/explorer/testnet/contract/CCDM3KQ7AOIKLWDQD6MGYMGJDXW5YKT3IXX4DZZAZN4SQH2A2VAE7P54) |
+| `loan-book` | Pool, loans, margin calls, liquidations | [`CDRKFA63…BLN4J`](https://stellar.expert/explorer/testnet/contract/CDRKFA63SM6LKOTCVESU32ICLOXYB3YSCOSC4YZN22KOK6V726OBLN4J) |
 | `price-guard` | Prices, their age, the market calendar, the trading clock | [`CDFN7UYN…S6L2I`](https://stellar.expert/explorer/testnet/contract/CDFN7UYNKTDSPONUJNFYHMBOYSRGVGJ3BWTC53OANXC7NNI43H6S6L2I) |
 | `stock-desk` | Buys and sells test shares | [`CD756F5G…7ETFN`](https://stellar.expert/explorer/testnet/contract/CD756F5GAWO63AUFF4MCJ4JRBZVNYDKYIM3ENTU5KFKGMXLOB227ETFN) |
 | `test-asset` | Test dollars and shares, with a faucet | [All addresses](docs/deployment.md) |
@@ -192,12 +192,13 @@ The contracts are written in Rust with `soroban-sdk` 28 and OpenZeppelin's Stell
 
 | What | Result |
 |---|---|
-| A loan at a real TSLA price from a MetaMask wallet: 2 test shares in, 250 test dollars out, repaid 85 seconds later | [Borrow](https://stellar.expert/explorer/testnet/tx/e83c3ce28c7386d4c3e67c41742d825e12a567f0b3cde6979a13ff74620d5c35), [repay](https://stellar.expert/explorer/testnet/tx/84891eb930f15e4c83f336768e0611da486ad45eacad6610ef74eee778a93b33) |
-| The full loan test at a real TSLA price, from a script | [Borrow](https://stellar.expert/explorer/testnet/tx/305d6ed9f57aa44b24828ddef623687d20c1ec64f22da88d480fb84f0cafdbe7), [repay](https://stellar.expert/explorer/testnet/tx/378b7635b9bf1a9234951382c68e23aa991776f83be79dae6115ed56eee5a366) |
+| A loan at a real TSLA price from a MetaMask wallet: 2 test shares in, 250 test dollars out, repaid 85 seconds later (on the previous loan contract, before the platform share) | [Borrow](https://stellar.expert/explorer/testnet/tx/e83c3ce28c7386d4c3e67c41742d825e12a567f0b3cde6979a13ff74620d5c35), [repay](https://stellar.expert/explorer/testnet/tx/84891eb930f15e4c83f336768e0611da486ad45eacad6610ef74eee778a93b33) |
+| The full loan test at a real TSLA price, from a script | [Borrow](https://stellar.expert/explorer/testnet/tx/49c1c085dae36448e694074c9503272a2c88918defe61d5ab656fec0ad9250e4), [repay](https://stellar.expert/explorer/testnet/tx/344661dfeb324de56cd98e306c113acf3c1df79b75c8858a20b55d461ae91c46) |
+| Afterbell's 10% of that loan's fee, sent to its treasury address | [Claim](https://stellar.expert/explorer/testnet/tx/222ec0c4534629f2172c63806613f60fb692b5b4208b6187075d17298fd476e8) |
 | First transactions from a real MetaMask wallet | [Test dollars](https://stellar.expert/explorer/testnet/tx/457802f1a92267769a6753ad69b71daf0907d004c6a630b69a871e36f3983b2e), [TSLA test shares](https://stellar.expert/explorer/testnet/tx/caacc615963982035c99ffa9d2092bed17f2dd80e330211777c209f0ce33cc8b) |
-| Margin call, then a fix with more shares (simulated prices) | [Call](https://stellar.expert/explorer/testnet/tx/5501468d08281ecaa2187de61327c923d1944d522ae524f4e0279615e6a02c18), [fix](https://stellar.expert/explorer/testnet/tx/6aeba080f89ddd928944d1a73ee93c3fc36fc41f749b3f2fe8f4274e8b8306f3) |
-| Partial liquidation; the borrower keeps 38.49 of 60 shares (simulated prices) | [Liquidation](https://stellar.expert/explorer/testnet/tx/2450b50f4f2738e3bcebc436edf44c209460c456802a9d99faf6eb98d833075a) |
-| A sudden price is held (simulated prices) | [Held price](https://stellar.expert/explorer/testnet/tx/6fd5973df9ed56dc7e995b699467d79e1d1748ef715175fb707fb6c8d29d04c1) |
+| Margin call, then a fix with more shares (simulated prices) | [Call](https://stellar.expert/explorer/testnet/tx/d636fabe4e36ed155488110af4d638b88f4158a351ddf407ea84ad69392e7f23), [fix](https://stellar.expert/explorer/testnet/tx/80a7eca7beeda1ad4e97cc4369eabd65fd78a673cd0241ff76308f6a8972f679) |
+| Partial liquidation; the borrower keeps 38.49 of 60 shares (simulated prices) | [Liquidation](https://stellar.expert/explorer/testnet/tx/929b4298c35a4326c6bebc869f3a42a6a5f64f8b9a4b325ea28106965b08e9b6) |
+| A sudden price is held (simulated prices) | [Held price](https://stellar.expert/explorer/testnet/tx/bbde6b3fc7405db219392798475c6df6d5f8f6542afecf588af519392ba296d0) |
 
 Every transaction, including the refused ones, is in [the test record](docs/transaction-test-plan.md).
 
@@ -243,6 +244,7 @@ CARGO_TARGET_DIR=target-wasm stellar contract build --optimize
 | Command | What it does |
 |---|---|
 | `npm run deploy:live` | Deploys a new copy. Creates and funds testnet keys in the Stellar CLI keystore |
+| `node ops/deploy.mjs live --replace-book` | Deploys only a new loan contract and keeps prices, tokens and the desk |
 | `npm run prices -- --watch` | Publishes stock prices every five minutes |
 | `npm run keeper -- --watch` | Starts margin calls and liquidates when allowed |
 | `npm run deploy:stress`, `npm run stress` | Deploys the simulated-price copy and runs every loan ending on it |
@@ -262,7 +264,7 @@ CARGO_TARGET_DIR=target-wasm stellar contract build --optimize
 
 Most of these are in Indonesian.
 
-[Product](docs/product-and-business.md) · [User flows](docs/user-flows.md) · [Architecture](docs/architecture.md) · [Features](docs/feature-matrix.md) · [Roadmap](docs/roadmap.md) · [Test record](docs/transaction-test-plan.md) · [Deployment](docs/deployment.md) · [Research](docs/research-and-sources.md) · [Design references](docs/ui-references.md) · [Handoff](docs/handoff.md)
+[Product](docs/product-and-business.md) · [User flows](docs/user-flows.md) · [Architecture](docs/architecture.md) · [Features](docs/feature-matrix.md) · [Roadmap](docs/roadmap.md) · [Test record](docs/transaction-test-plan.md) · [Deployment](docs/deployment.md) · [Wallets and fees](docs/wallet-and-fees.md) · [Research](docs/research-and-sources.md) · [Design references](docs/ui-references.md) · [Handoff](docs/handoff.md)
 
 ---
 

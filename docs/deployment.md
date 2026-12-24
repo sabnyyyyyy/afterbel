@@ -8,11 +8,13 @@ Stellar testnet. Tidak ada yang di mainnet. Kode wasm keempat jenis kontrak di b
 |---|---|---|
 | price-guard | [`CDFN7UYNKTDSPONUJNFYHMBOYSRGVGJ3BWTC53OANXC7NNI43H6S6L2I`](https://stellar.expert/explorer/testnet/contract/CDFN7UYNKTDSPONUJNFYHMBOYSRGVGJ3BWTC53OANXC7NNI43H6S6L2I) | `0e5b2e4d…22b9` |
 | stock-desk | [`CD756F5GAWO63AUFF4MCJ4JRBZVNYDKYIM3ENTU5KFKGMXLOB227ETFN`](https://stellar.expert/explorer/testnet/contract/CD756F5GAWO63AUFF4MCJ4JRBZVNYDKYIM3ENTU5KFKGMXLOB227ETFN) | `1d6b6c07…2e6c` |
-| loan-book | [`CCDM3KQ7AOIKLWDQD6MGYMGJDXW5YKT3IXX4DZZAZN4SQH2A2VAE7P54`](https://stellar.expert/explorer/testnet/contract/CCDM3KQ7AOIKLWDQD6MGYMGJDXW5YKT3IXX4DZZAZN4SQH2A2VAE7P54) | `35c63e2c…a915` |
+| loan-book | [`CDRKFA63SM6LKOTCVESU32ICLOXYB3YSCOSC4YZN22KOK6V726OBLN4J`](https://stellar.expert/explorer/testnet/contract/CDRKFA63SM6LKOTCVESU32ICLOXYB3YSCOSC4YZN22KOK6V726OBLN4J) | `422f052f…ec00` |
 | tUSD | [`CAJOUQ4UEHA6TVYZ27KXIWZJMULX2R5MBZ2XU7XKZUGK7FFLWUFYBB2V`](https://stellar.expert/explorer/testnet/contract/CAJOUQ4UEHA6TVYZ27KXIWZJMULX2R5MBZ2XU7XKZUGK7FFLWUFYBB2V) | `88a12b4d…9eeb` |
 | tTSLA | [`CCO7LOOI7Z7LIDQHOLBE6HCEL5CCVFLZN5UH5CB6RXO5IOQ4NRCIDWJE`](https://stellar.expert/explorer/testnet/contract/CCO7LOOI7Z7LIDQHOLBE6HCEL5CCVFLZN5UH5CB6RXO5IOQ4NRCIDWJE) | `88a12b4d…9eeb` |
 | tAAPL | [`CBSH3Y2TC2PEOVLNW5OSVKENOT3WKDJTRYX6M6NF4TGWHYQEPZ7L2CMN`](https://stellar.expert/explorer/testnet/contract/CBSH3Y2TC2PEOVLNW5OSVKENOT3WKDJTRYX6M6NF4TGWHYQEPZ7L2CMN) | `88a12b4d…9eeb` |
 | tSPY | [`CBLGZ3ZRZJO4VCFSR7R5IJVHP22NGY4424CK6CDOUWIIQN3TZZMOIQFL`](https://stellar.expert/explorer/testnet/contract/CBLGZ3ZRZJO4VCFSR7R5IJVHP22NGY4424CK6CDOUWIIQN3TZZMOIQFL) | `88a12b4d…9eeb` |
+
+`loan-book` diganti 24 Des 2026 22:19 WIB untuk menambah bagian platform 10%. Kontrak sebelumnya, [`CCDM3KQ7AOIKLWDQD6MGYMGJDXW5YKT3IXX4DZZAZN4SQH2A2VAE7P54`](https://stellar.expert/explorer/testnet/contract/CCDM3KQ7AOIKLWDQD6MGYMGJDXW5YKT3IXX4DZZAZN4SQH2A2VAE7P54) (`35c63e2c…a915`), masih memegang pinjaman yang belum lunas dan tetap dipantau keeper, tetapi tidak tampil lagi di website.
 
 | Saham | Pinjam, bursa buka | Pinjam, bursa tutup | Margin call | Batas keras |
 |---|---|---|---|---|
@@ -28,7 +30,7 @@ Alamatnya di [deployments/stress.json](../deployments/stress.json). Masa perbaik
 
 ## Deploy ulang
 
-`npm run deploy:live -- --replace` membuat salinan baru; pinjaman di salinan lama tidak ikut pindah. Key testnet tersimpan di keystore Stellar CLI dengan awalan `stockloan-`, di luar repository.
+`npm run deploy:live -- --replace` membuat salinan baru; pinjaman di salinan lama tidak ikut pindah. `--replace-book` hanya mengganti `loan-book`, sehingga saldo token uji tetap berlaku. Key testnet tersimpan di keystore Stellar CLI dengan awalan `stockloan-`, di luar repository.
 
 Keeper di salinan `live` memegang 250.000 tUSD untuk likuidasi dan menjual saham yang diterimanya lewat `stock-desk`.
 

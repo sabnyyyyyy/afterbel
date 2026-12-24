@@ -4,6 +4,8 @@ import { Account, Keypair, Networks, Operation, TransactionBuilder } from '@stel
 import { explain, hashOf, isCancelled } from './errors.ts';
 import { amountText, duration, parseAmount } from './format.ts';
 import { cureEnds, marketStatus, newYorkMidnight } from './market-hours.ts';
+import type { Loan } from './chain.ts';
+import { calendarFile, googleUrl, reminderFor } from './reminder.ts';
 import { WalletMismatch, checkSigned } from './signed.ts';
 
 const at = (text: string) => Date.parse(text) / 1000;
@@ -85,4 +87,32 @@ test('failures say what happened and what to do', () => {
   assert.equal(hashOf(pending), hash);
   assert.equal(hashOf(new Error(`Transaction failed ${hash}`)), hash);
   assert.match(explain(new Error('HostError: Error(Contract, #7)'), 'borrow'), /no fresh price/);
+});
+
+test('reminders name the next deadline and make a valid calendar file', () => {
+  const now = at('2026-12-18T20:00:00Z'); // Friday 15:00 in New York
+  const loan = (over: object = {}, health: object = {}) =>
+    ({
+      id: 4n, opened: 1n, due: BigInt(at('2026-12-31T14:39:49Z')), call: [],
+      health: { liquidatable: 0n, cure_seconds_left: 86_400n, cure_open_seconds_left: 7_200n, ...health },
+      ...over,
+    }) as unknown as Loan;
+  const site = 'https://www.afterbell.web.id';
+
+  const due = reminderFor(loan(), site, now)!;
+  assert.equal(due.kind, 'due');
+  const file = calendarFile(due, loan(), now);
+  assert.match(file, /\r\nDTSTART:20261231T133949Z\r\nDTEND:20261231T143949Z\r\n/);
+  assert.ok(file.endsWith('END:VCALENDAR\r\n'));
+  for (const line of file.split('\r\n')) assert.ok(Buffer.byteLength(line) <= 75, line);
+  assert.ok(file.replaceAll('\r\n ', '').includes('ignore this.\\nhttps://www.afterbell.web.id/app/loans'));
+  assert.equal(new URL(googleUrl(due)).searchParams.get('dates'), '20261231T133949Z/20261231T143949Z');
+
+  // A margin call on Friday afternoon runs until Monday, and replaces the due date.
+  const call = reminderFor(loan({ call: [{}] }), site, now)!;
+  assert.equal(call.kind, 'call');
+  assert.equal(call.at, at('2026-12-21T15:30:00Z'));
+
+  assert.equal(reminderFor(loan({ due: BigInt(now) }), site, now), undefined);
+  assert.equal(reminderFor(loan({ call: [{}] }, { liquidatable: 1n }), site, now), undefined);
 });

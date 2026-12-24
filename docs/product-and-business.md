@@ -7,16 +7,18 @@
 | Siapa | Kebutuhan | Yang didapat |
 |---|---|---|
 | Pemegang token saham | Kas tanpa menjual saham | Biaya diketahui di depan, waktu untuk memperbaiki posisi |
-| Lender | Hasil dari stablecoin | 80% biaya pinjaman, cadangan kerugian 20% |
+| Lender | Hasil dari stablecoin | 80% biaya pinjaman, dilindungi cadangan kerugian |
 | Keeper | Insentif | Bonus 5% saat likuidasi |
 
 Kebutuhan ini masih **asumsi**. Belum ada wawancara pengguna.
 
 ## Pendapatan
 
-Kontrak sekarang tidak mengambil pendapatan untuk operator: 80% biaya ke lender, 20% ke cadangan. Sumber yang mungkin nanti adalah potongan dari biaya pinjaman atau spread jual beli. Keduanya belum dibuat.
+Platform mendapat 10% dari biaya pinjaman. Lender mendapat 80% dan cadangan kerugian 10%. Bagian platform terkumpul di kontrak dan bisa ditarik kapan saja ke alamat `treasury`, lewat halaman Lend atau skrip. Di testnet nilainya nol, karena semua dolar adalah dolar uji. Angka 10% adalah **asumsi**, belum diuji ke pengguna.
 
-Contoh: pinjaman $5.000 selama 7 hari dengan biaya 0,25% menghasilkan $12,50; lender menerima $10 dan cadangan $2,50.
+Spread `stock-desk` menambah persediaan operator, tetapi tidak dicatat sebagai pendapatan terpisah.
+
+Contoh: pinjaman $5.000 selama 7 hari dengan biaya 0,25% menghasilkan $12,50; lender menerima $10, cadangan $1,25 dan platform $1,25. Jika $1 juta terus dipinjamkan dengan biaya 1% per 30 hari, platform menerima sekitar $1.000 per bulan.
 
 ## Yang harus ada sebelum uang sungguhan
 

@@ -1,5 +1,6 @@
 // Takes the README pictures from the running website (npm run dev), without a wallet.
 //   node design/screenshots.mjs [address to show on the overview and loans pages]
+// `ONLY=lend,trade` takes just those.
 
 import { mkdirSync } from 'node:fs';
 import sharp from 'sharp';
@@ -30,10 +31,12 @@ const PICTURES = [
 ];
 if (process.argv.includes('--loans')) PICTURES.push(['loans', `/app/loans${who}`, 1440, 760]);
 
+const only = process.env.ONLY?.split(',');
 const browser = await launch();
 mkdirSync('docs/images', { recursive: true });
 try {
   for (const [name, path, width, height, script] of PICTURES) {
+    if (only && !only.includes(name)) continue;
     const phone = width < 600;
     const page = await browser.page({ width, height, scale: phone ? 2 : 1, mobile: phone });
     await page.send('Page.navigate', { url: site + path });

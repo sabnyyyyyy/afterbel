@@ -39,6 +39,11 @@ export type Market = {
   cash: bigint;
   principal: bigint;
   reserve: bigint;
+  /** The platform's share of fees, waiting to be claimed. */
+  platform: bigint;
+  platformBps: number;
+  reserveBps: number;
+  treasury: string;
   shares: bigint;
   assets: bigint;
 };
@@ -126,13 +131,16 @@ export async function readMarket(): Promise<Market> {
     min_fee_seconds: bigint;
     min_loan: bigint;
     max_utilization_bps: number;
+    reserve_bps: number;
+    platform_bps: number;
   };
-  type Pool = { cash: bigint; principal: bigint; reserve: bigint; shares: bigint };
+  type Pool = { cash: bigint; principal: bigint; reserve: bigint; platform: bigint; shares: bigint };
   type OneMarket = { risk: Risk; principal: bigint; debt_cap: bigint };
-  const [config, pool, assets, list] = await Promise.all([
+  const [config, pool, assets, treasury, list] = await Promise.all([
     read<Config>(book(), 'config'),
     read<Pool>(book(), 'pool'),
     read<bigint>(book(), 'pool_assets'),
+    read<string>(book(), 'treasury'),
     Promise.all(
       stocks.map(async (stock) => {
         const [quote, market] = await Promise.all([
@@ -158,6 +166,10 @@ export async function readMarket(): Promise<Market> {
     cash: pool.cash,
     principal: pool.principal,
     reserve: pool.reserve,
+    platform: pool.platform,
+    platformBps: config.platform_bps,
+    reserveBps: config.reserve_bps,
+    treasury,
     shares: pool.shares,
     assets,
   };
@@ -244,6 +256,8 @@ export const sell = (s: Signer, asset: string, shares: bigint, min_usd: bigint) 
 
 export const deposit = (s: Signer, usd: bigint) =>
   send(book(s), 'deposit', { lender: s.address, usd });
+
+export const claimPlatformFees = (s: Signer) => send(book(s), 'claim_platform_fees', {});
 
 export const withdraw = (s: Signer, shares: bigint) =>
   send(book(s), 'withdraw', { lender: s.address, shares });

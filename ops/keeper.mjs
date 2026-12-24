@@ -66,14 +66,19 @@ export async function restock(desk, tokens, seller) {
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const signer = key('stockloan-keeper');
-  const { contracts, stocks } = load('live');
-  const book = await connect(contracts.loanBook, signer);
+  const { contracts, stocks, retiredLoanBooks = [] } = load('live');
+  // Loans opened before the contract was replaced still need looking after.
+  const books = await Promise.all([contracts.loanBook, ...retiredLoanBooks].map((id) => connect(id, signer)));
   const desk = await connect(contracts.stockDesk, signer);
   const dollars = await read(await connect(contracts.testDollar), 'balance', { account: signer.publicKey() });
   console.log(`keeper ${signer.publicKey()} holds ${show(dollars)} test dollars`);
   do {
     try {
-      const done = await sweep(book, signer.publicKey());
+      const done = [];
+      for (const book of books) {
+        const acts = await sweep(book, signer.publicKey());
+        done.push(...acts.map((act) => ({ book: book.options.contractId, ...act })));
+      }
       if (done.some((a) => a.action === 'liquidate')) {
         done.push(...(await restock(desk, stocks.map((s) => s.token), signer.publicKey())));
       }

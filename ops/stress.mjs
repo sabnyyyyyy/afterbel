@@ -154,11 +154,21 @@ const [buy, out] = await Promise.all([
 note(`bought ${show(buy.result)} shares for 100`, { hash: buy.hash });
 note(`lender withdrew ${show(out.result)} for 1000 pool shares`, { hash: out.hash });
 
-// Books: tokens held equal cash plus reserve.
+// The platform's share of fees goes to the treasury, whoever asks for it.
+const treasury = await read(viewer, 'treasury');
+const dollarsOf = async (account) => read(await connect(contracts.testDollar), 'balance', { account });
+const [due, had] = [(await read(viewer, 'pool')).platform, await dollarsOf(treasury)];
+assert.ok(due > 0n, 'the platform earned something');
+const claim = await send(repays.book, 'claim_platform_fees');
+assert.equal(claim.result, due);
+assert.equal(await dollarsOf(treasury), had + due);
+note(`platform share claimed: ${show(due)}`, { hash: claim.hash });
+
+// Books: tokens held equal cash, reserve and the platform's share.
 const pool = await read(viewer, 'pool');
 const held = await read(await connect(contracts.testDollar), 'balance', { account: contracts.loanBook });
-assert.equal(held, pool.cash + pool.reserve);
-note('pool balance equals cash plus reserve', { usd: show(held) });
+assert.equal(held, pool.cash + pool.reserve + pool.platform);
+note('pool balance equals cash, reserve and platform share', { usd: show(held) });
 
 mkdirSync('docs/evidence', { recursive: true });
 writeFileSync(

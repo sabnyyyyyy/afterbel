@@ -18,6 +18,8 @@ flowchart TD
 
 Saat bursa tutup batas pinjam lebih rendah. Melunasi dan menambah jaminan tetap bisa kapan saja, juga tanpa harga.
 
+Di halaman Loans, peminjam bisa menyimpan tenggat berikutnya ke Google Calendar atau berkas `.ics`: tanggal jatuh tempo, atau akhir margin call jika sedang berjalan. Berkas `.ics` membawa pengingat 24 jam dan 3 jam sebelumnya; di Google Calendar pengingatnya mengikuti setelan pengguna. Kalender tidak ikut berubah kalau pinjaman berubah.
+
 ## Margin call
 
 ```mermaid

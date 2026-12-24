@@ -4,6 +4,8 @@ Diperbarui: 24 Desember 2026
 
 **Posisi:** Phase 1 disetujui. Phase 2: semua tombol website lolos di browser dengan wallet pengganti dan harga simulasi. Pinjam dan lunasi dengan harga TSLA asli lolos, lewat skrip dan lewat MetaMask pengguna di website yang live. Uji saat bursa tutup menunggu 25 Des 01:00 WIB. Video demo sudah dirender, lihat [demo-video.md](demo-video.md). Repo: https://github.com/sabnyyyyyy/afterbel (pengguna yang push). Commit pertama sudah di-push. README baru (gambar dari `node design/screenshots.mjs`) siap di-commit; `npm install`, tes web dan ops, dan build website lolos dari salinan bersih. Website di-hosting pengguna di Vercel: https://www.afterbell.web.id. Publisher harga dan keeper masih di laptop. `docs/mvp-proposal.md` dan file skill sengaja hanya ada di laptop (`.git/info/exclude`).
 
+**Kontrak pinjaman diganti 24 Des 22:19 WIB** (bagian platform 10%, [panduan wallet dan fee](wallet-and-fees.md)). Website di Vercel masih memakai kontrak lama sampai perubahan ini di-push. Pinjaman yang masih terbuka di kontrak lama tidak akan tampil di website baru; pinjaman MetaMask pengguna sudah lunas sebelum penggantian.
+
 **Skill:** pakai `hackathon-product-delivery/SKILL.md`. `SKILL.md` di root dan semua `SKILL - Copy.md` adalah versi lama (referensi TapDrop/Zen).
 
 **Keputusan pengguna:** opsi B, pinjaman bertenor dengan margin call yang mengikuti jam bursa; ide awal tetap dipakai; hero memakai render 3D dari Blender yang bergerak (lampu, bendera, awan, sudut pandang).
@@ -26,8 +28,8 @@ Uji tombol website tanpa wallet: `npm run test:wallet`, langkahnya di bagian ata
 
 ## Berikutnya
 
-1. `node ops/live-flow.mjs closed` (menunggu 01:00 WIB). Hasilnya ke `docs/evidence/live-*.json`; salin hash-nya ke `transaction-test-plan.md`. Uji `open` sudah lolos dan sengaja menyisakan satu pinjaman 7 hari yang melewati libur bursa.
+1. `node ops/live-flow.mjs closed` (menunggu 01:00 WIB). Hasilnya ke `docs/evidence/live-*.json`; salin hash-nya ke `transaction-test-plan.md`. Uji `open` lolos lagi di kontrak baru dan sengaja menyisakan satu pinjaman 7 hari yang melewati libur bursa.
 2. Laporan akhir Phase 2.
 3. Keputusan pengguna: di mana publisher dan keeper dijalankan selama penjurian. Sekarang keduanya hanya hidup di laptop ini.
-4. Phase 3: XLM lewat Reflector, uji coba passkey.
+4. Phase 3: tombol kalender selesai (`web/lib/reminder.ts`), belum di-commit. XLM menunggu persetujuan [rancangan](xlm-reflector-plan.md).
 5. Phase 4: pemeriksaan keamanan dan penyalahgunaan, clone bersih, bahan submit.

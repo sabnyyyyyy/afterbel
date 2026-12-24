@@ -6,6 +6,7 @@ import { amountText, dollars, duration, parseAmount, percent, shares, when } fro
 import { loanState, priceAt, repayAllAmount, type LoanState } from '@/lib/loan-math';
 import { DropScale } from './drop-scale';
 import { useChain } from './provider';
+import { ReminderLinks } from './reminder';
 import { ActionButton, AmountField, Choice, Rows } from './ui';
 
 export const STATE_TEXT: Record<LoanState, string> = {
@@ -99,6 +100,7 @@ export function LoanCard({ loan, stock }: { loan: Loan; stock: Stock }) {
               ['Shares are worth', dollars(loan.health.collateral_value)],
             ]}
           />
+          <ReminderLinks loan={loan} />
         </div>
         <div className="loan-actions">
           <Choice<Action>
