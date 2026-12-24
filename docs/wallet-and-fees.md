@@ -41,7 +41,7 @@ stellar keys secret stockloan-admin
 Cari `platform` di hasilnya, lalu bagi 10.000.000 untuk mendapat dolar.
 
 ```powershell
-stellar contract invoke --id CDRKFA63SM6LKOTCVESU32ICLOXYB3YSCOSC4YZN22KOK6V726OBLN4J --source-account stockloan-admin --network testnet --send no -- pool
+stellar contract invoke --id CCQNE7WWPJOELFD4IO2YUOGH5AQKUCGAWU77F7MVLD4RVKYKACMBPAHD --source-account stockloan-admin --network testnet --send no -- pool
 ```
 
 ## Tarik fee
@@ -49,7 +49,7 @@ stellar contract invoke --id CDRKFA63SM6LKOTCVESU32ICLOXYB3YSCOSC4YZN22KOK6V726O
 Uangnya selalu masuk ke wallet penerima, siapa pun yang menjalankan perintah ini. Kalau belum ada fee, kontrak menolak dengan kode 2.
 
 ```powershell
-stellar contract invoke --id CDRKFA63SM6LKOTCVESU32ICLOXYB3YSCOSC4YZN22KOK6V726OBLN4J --source-account stockloan-admin --network testnet --send yes -- claim_platform_fees
+stellar contract invoke --id CCQNE7WWPJOELFD4IO2YUOGH5AQKUCGAWU77F7MVLD4RVKYKACMBPAHD --source-account stockloan-admin --network testnet --send yes -- claim_platform_fees
 ```
 
 Cara lain: hubungkan wallet penerima di website, buka halaman **Lend**, lalu tekan **Collect**. Kartu itu hanya muncul untuk wallet penerima.
@@ -59,22 +59,22 @@ Cara lain: hubungkan wallet penerima di website, buka halaman **Lend**, lalu tek
 Ganti `G...` dengan alamat tujuan. Fee yang belum ditarik ikut masuk ke alamat baru.
 
 ```powershell
-stellar contract invoke --id CDRKFA63SM6LKOTCVESU32ICLOXYB3YSCOSC4YZN22KOK6V726OBLN4J --source-account stockloan-admin --network testnet --send yes -- set_treasury --treasury G...
+stellar contract invoke --id CCQNE7WWPJOELFD4IO2YUOGH5AQKUCGAWU77F7MVLD4RVKYKACMBPAHD --source-account stockloan-admin --network testnet --send yes -- set_treasury --treasury G...
 ```
 
 Periksa hasilnya:
 
 ```powershell
-stellar contract invoke --id CDRKFA63SM6LKOTCVESU32ICLOXYB3YSCOSC4YZN22KOK6V726OBLN4J --source-account stockloan-admin --network testnet --send no -- treasury
+stellar contract invoke --id CCQNE7WWPJOELFD4IO2YUOGH5AQKUCGAWU77F7MVLD4RVKYKACMBPAHD --source-account stockloan-admin --network testnet --send no -- treasury
 ```
 
 ## Fee dari pinjaman XLM
 
-Pool XLM adalah kontrak terpisah dengan fee dan wallet penerimanya sendiri. Pakai perintah yang sama dengan `--id CB4NOBR3FHRZ35WWBPFCKUKVCIBC6GUD2WHBTTTRZJLMFJ76J2SQGCMM`. Kalau wallet penerima diganti, ganti di kedua kontrak.
+Pool XLM adalah kontrak terpisah dengan fee dan wallet penerimanya sendiri. Pakai perintah yang sama dengan `--id CBGZJLKL5BXH7UIOA7WQXNJ4XG5JGOPO2V4N6KXLMUCQPK3YMWXSJ756`. Kalau wallet penerima diganti, ganti di kedua kontrak.
 
 ## Harga otomatis di GitHub Actions
 
-[prices.yml](../.github/workflows/prices.yml) mengirim harga saham selama bursa buka, jadi laptop tidak harus menyala. Workflow itu butuh satu kunci: `stockloan-publisher`. Kunci ini hanya bisa mengirim harga dan jam bursa, tidak bisa mengambil dana. Tetapi harga palsu bisa merugikan peminjam, jadi tetap rahasia.
+[prices.yml](../.github/workflows/prices.yml) mengirim harga saham selama bursa buka, jadi laptop tidak harus menyala. Workflow itu butuh satu kunci: `stockloan-publisher`. Kunci ini tidak bisa menarik dana secara langsung, tetapi **pencurinya bisa memalsukan harga saham**: menurunkannya untuk melikuidasi pinjaman dengan murah, atau menaikkannya untuk meminjam lebih dari nilai jaminan. Di testnet isinya uang uji. Untuk uang sungguhan satu kunci seperti ini tidak cukup. Pinjaman XLM tidak terpengaruh.
 
 1. Masuk ke GitHub CLI, sekali saja:
 

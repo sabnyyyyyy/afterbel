@@ -186,11 +186,11 @@ flowchart LR
 
 | Contract | Job | Testnet address |
 |---|---|---|
-| `loan-book` | Pool, loans, margin calls, liquidations | [`CDRKFA63…BLN4J`](https://stellar.expert/explorer/testnet/contract/CDRKFA63SM6LKOTCVESU32ICLOXYB3YSCOSC4YZN22KOK6V726OBLN4J) |
+| `loan-book` | Pool, loans, margin calls, liquidations | [`CCQNE7WW…BPAHD`](https://stellar.expert/explorer/testnet/contract/CCQNE7WWPJOELFD4IO2YUOGH5AQKUCGAWU77F7MVLD4RVKYKACMBPAHD) |
 | `price-guard` | Prices, their age, the market calendar, the trading clock | [`CDFN7UYN…S6L2I`](https://stellar.expert/explorer/testnet/contract/CDFN7UYNKTDSPONUJNFYHMBOYSRGVGJ3BWTC53OANXC7NNI43H6S6L2I) |
-| `stock-desk` | Buys and sells test shares | [`CD756F5G…7ETFN`](https://stellar.expert/explorer/testnet/contract/CD756F5GAWO63AUFF4MCJ4JRBZVNYDKYIM3ENTU5KFKGMXLOB227ETFN) |
-| `reflector-guard` | Reads XLM's price from Reflector and refuses old or jumping prices | [`CDA2SRKO…JEJLY`](https://stellar.expert/explorer/testnet/contract/CDA2SRKOZQXM7CCPQO2INUZ7UEPTWU5HQ5UWF3LOBENH3UZOWWCJEJLY) |
-| `loan-book` for XLM | The same contract, with its own money | [`CB4NOBR3…QGCMM`](https://stellar.expert/explorer/testnet/contract/CB4NOBR3FHRZ35WWBPFCKUKVCIBC6GUD2WHBTTTRZJLMFJ76J2SQGCMM) |
+| `stock-desk` | Buys and sells test shares | [`CB65MASL…MGHTZ`](https://stellar.expert/explorer/testnet/contract/CB65MASLKWYFSL3IVKXEVNV4XU4X5VYD4NUB5E6BGBCOMALQZ6KMGHTZ) |
+| `reflector-guard` | Reads XLM's price from Reflector and refuses old or jumping prices | [`CBFK4UNZ…PGYCV`](https://stellar.expert/explorer/testnet/contract/CBFK4UNZJFZL74RS7HQUF43LH5275OV55CLTRIGIV5DAJ4PE4PRPGYCV) |
+| `loan-book` for XLM | The same contract, with its own money | [`CBGZJLKL…SJ756`](https://stellar.expert/explorer/testnet/contract/CBGZJLKL5BXH7UIOA7WQXNJ4XG5JGOPO2V4N6KXLMUCQPK3YMWXSJ756) |
 | `test-asset` | Test dollars and shares, with a faucet | [All addresses](docs/deployment.md) |
 
 The contracts are written in Rust with `soroban-sdk` 28 and OpenZeppelin's Stellar token library. The website uses Next.js 16, the Stellar SDK and Stellar Wallets Kit. The street in the hero was modelled and rendered in Blender by [`design/hero.py`](design/hero.py), then animated in the browser.
@@ -202,8 +202,8 @@ The contracts are written in Rust with `soroban-sdk` 28 and OpenZeppelin's Stell
 | A loan at a real TSLA price from a MetaMask wallet: 2 test shares in, 250 test dollars out, repaid 85 seconds later (on the previous loan contract, before the platform share) | [Borrow](https://stellar.expert/explorer/testnet/tx/e83c3ce28c7386d4c3e67c41742d825e12a567f0b3cde6979a13ff74620d5c35), [repay](https://stellar.expert/explorer/testnet/tx/84891eb930f15e4c83f336768e0611da486ad45eacad6610ef74eee778a93b33) |
 | The full loan test at a real TSLA price, from a script | [Borrow](https://stellar.expert/explorer/testnet/tx/49c1c085dae36448e694074c9503272a2c88918defe61d5ab656fec0ad9250e4), [repay](https://stellar.expert/explorer/testnet/tx/344661dfeb324de56cd98e306c113acf3c1df79b75c8858a20b55d461ae91c46) |
 | Afterbell's 10% of that loan's fee, sent to its treasury address | [Claim](https://stellar.expert/explorer/testnet/tx/222ec0c4534629f2172c63806613f60fb692b5b4208b6187075d17298fd476e8) |
-| With the market closed for Christmas: a new stock loan at the lower limit, and its repayment. A margin call and a liquidation were refused | [Borrow](https://stellar.expert/explorer/testnet/tx/854862862e41598d789eaf7f4e5c7fd9ade2bca055fc820b25b0a6eb7f93c92a), [repay](https://stellar.expert/explorer/testnet/tx/3bfd6b24796bfd417c94c8234ebf88b61fbf83b0d62be517402245d4b5066596) |
-| An XLM loan during the same closure | [Borrow](https://stellar.expert/explorer/testnet/tx/ba27e27394428c6a4da0f4668951f81634ba6265941eba79571c215f09c87a4a) |
+| With the market closed for Christmas: a new stock loan at the lower limit, and its repayment. A margin call and a liquidation were refused | [Borrow](https://stellar.expert/explorer/testnet/tx/2d222409b9eadf073fae1a737cb1ca00d59cffaa42b4374e8390f378878cdfb5), [repay](https://stellar.expert/explorer/testnet/tx/2c35aea36f14afe2accec64e0cc0205f5944a38ad488957644c03f860561b0eb) |
+| An XLM loan during the same closure | [Borrow](https://stellar.expert/explorer/testnet/tx/12103e2fad1bd96d020b4927ae04260f6429dbf8b238cd37215452524c0faaf5) |
 | A loan against 2,000 XLM at Reflector's live price, repaid in full, and one closed by selling just enough XLM | [Borrow](https://stellar.expert/explorer/testnet/tx/98742c88708472fddc9fe775f1c406bee142c70b304fb23ccb86ed6bb54f72f4), [repay](https://stellar.expert/explorer/testnet/tx/20a705fe275c9e7f4045dd5524c4d46104593044305f09590a25e1d8a3f62a8d), [sell to close](https://stellar.expert/explorer/testnet/tx/a0cf2f6f3f8ef469e5eba0b66c758f920a47ebc4781d1b6cce861ec805da0e73) |
 | First transactions from a real MetaMask wallet | [Test dollars](https://stellar.expert/explorer/testnet/tx/457802f1a92267769a6753ad69b71daf0907d004c6a630b69a871e36f3983b2e), [TSLA test shares](https://stellar.expert/explorer/testnet/tx/caacc615963982035c99ffa9d2092bed17f2dd80e330211777c209f0ce33cc8b) |
 | Margin call, then a fix with more shares (simulated prices) | [Call](https://stellar.expert/explorer/testnet/tx/d636fabe4e36ed155488110af4d638b88f4158a351ddf407ea84ad69392e7f23), [fix](https://stellar.expert/explorer/testnet/tx/80a7eca7beeda1ad4e97cc4369eabd65fd78a673cd0241ff76308f6a8972f679) |
@@ -229,6 +229,7 @@ Known limits:
 - One publisher and one admin key are only acceptable on testnet. A wrong price from the publisher could hurt users.
 - Loan limits and fees are our assumptions. They are not calibrated on price history.
 - If a stock falls faster than loans can be reduced, the reserve pays first and lenders share the rest of the loss.
+- One key sets all stock prices, and its thief could fake them. Real money would need several independent sources. This and other open risks are in the [security review](docs/security-review.md), which was not an independent audit.
 - Stock prices are published by a [GitHub workflow](.github/workflows/prices.yml) while the market is open, and GitHub may start it late. The keeper, which starts margin calls and liquidations, still runs on our own computer. XLM loans do not need the publisher.
 - The XLM pool is funded by us and takes no deposits yet. Margin calls and liquidations have not been run on it; its loan contract is the same code that was tested with simulated prices.
 

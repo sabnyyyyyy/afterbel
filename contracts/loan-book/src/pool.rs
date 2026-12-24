@@ -57,9 +57,14 @@ pub fn receive(pool: &mut Pool, config: &Config, principal: i128, fee: i128, now
         let to_lenders = fee - to_reserve - to_platform;
         pool.reserve += to_reserve;
         pool.platform += to_platform;
-        pool.vesting = unvested(pool, now) + to_lenders;
+        // The new wait is the average of the old and the new one, weighted by amount. Starting
+        // over each time would let tiny repayments hold back everyone's fees.
+        let waiting = unvested(pool, now);
+        let left = pool.vesting_end.saturating_sub(now) as i128;
+        let full = config.fee_vesting_seconds as i128;
+        pool.vesting = waiting + to_lenders;
         pool.vesting_start = now;
-        pool.vesting_end = now + config.fee_vesting_seconds;
+        pool.vesting_end = now + ((waiting * left + to_lenders * full) / pool.vesting) as u64;
         pool.cash += to_lenders;
     }
 }

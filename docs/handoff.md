@@ -32,4 +32,4 @@ Uji tombol website tanpa wallet: `npm run test:wallet`, langkahnya di bagian ata
 2. Laporan akhir Phase 2.
 3. Keputusan pengguna: di mana keeper dijalankan selama penjurian. Sekarang hanya hidup di laptop ini.
 4. Phase 3 selesai: kalender (`web/lib/reminder.ts`), bagian platform, dan pool XLM (`contracts/reflector-guard`, `ops/deploy-xlm.mjs`, `ops/xlm-flow.mjs`). Alamat pool XLM ada di `xlm` dalam `deployments/live.json`.
-5. Phase 4: pemeriksaan keamanan dan penyalahgunaan, clone bersih, bahan submit.
+5. Phase 4: [pemeriksaan keamanan](security-review.md) selesai 25 Des, kedua pool sudah diganti di testnet. Sisanya: rapikan desain, uji dari salinan bersih, bahan submit. Ulangi `node ops/live-flow.mjs open` di kontrak baru mulai Senin 28 Des 21:30 WIB.

@@ -127,8 +127,8 @@ export default function Trade() {
               ]}
             />
             <p className="hint">
-              The spread is 0.3% while the market is open and 1.5% while it is closed, when total
-              trading is also capped. The desk trades from its own stock of test tokens.
+              The spread is 0.3% while the market is open and 1.5% while it is closed, when the
+              desk also limits how much of each stock it buys or sells. The desk trades from its own stock of test tokens.
             </p>
           </section>
           <TestFunds />

@@ -24,6 +24,9 @@ mod types;
 pub use types::*;
 
 const MAX_LOANS_PER_BORROWER: u32 = 20;
+/// Pool shares of the very first deposit that nobody owns (0.0001 dollars). Without them one
+/// remaining share could own a large pool, and rounding would eat into the next deposit.
+const LOCKED_SHARES: i128 = 1_000;
 
 #[contract]
 pub struct LoanBook;
@@ -134,10 +137,15 @@ impl LoanBook {
         require_positive(&env, usd);
         let now = env.ledger().timestamp();
         let mut pool = pool::load(&env);
-        let shares = pool::shares_for(&env, &pool, usd, now);
+        let minted = pool::shares_for(&env, &pool, usd, now);
+        let shares = if pool.shares == 0 {
+            minted - LOCKED_SHARES
+        } else {
+            minted
+        };
         require_positive(&env, shares);
         pool.cash += usd;
-        pool.shares += shares;
+        pool.shares += minted;
         pool::save(&env, &pool);
         let held = Self::shares_of(env.clone(), lender.clone());
         put(&env, &Key::Shares(lender.clone()), &(held + shares));
@@ -391,6 +399,22 @@ impl LoanBook {
         shares
     }
 
+    /// Send collateral that could not be returned when its loan closed. Anyone may call this:
+    /// it can only go to the borrower.
+    pub fn claim_collateral(env: Env, borrower: Address, asset: Address) -> i128 {
+        let key = Key::Unreturned(borrower.clone(), asset.clone());
+        let shares = Self::unreturned(env.clone(), borrower.clone(), asset.clone());
+        require_positive(&env, shares);
+        env.storage().persistent().remove(&key);
+        token::TokenClient::new(&env, &asset).transfer(
+            &env.current_contract_address(),
+            &borrower,
+            &shares,
+        );
+        bump_instance(&env);
+        shares
+    }
+
     // --------------------------------------------------- margin calls, open to anyone
 
     /// Start the cure period of a loan that is over its call limit or past due.
@@ -544,6 +568,14 @@ impl LoanBook {
         env.storage()
             .persistent()
             .get(&Key::Shares(lender))
+            .unwrap_or(0)
+    }
+
+    /// Collateral waiting for a borrower who could not receive it.
+    pub fn unreturned(env: Env, borrower: Address, asset: Address) -> i128 {
+        env.storage()
+            .persistent()
+            .get(&Key::Unreturned(borrower, asset))
             .unwrap_or(0)
     }
 
@@ -776,11 +808,7 @@ fn settle(env: &Env, mut loan: Loan) {
         }
         put(env, &key, &ids);
         if loan.collateral > 0 {
-            token::TokenClient::new(env, &loan.asset).transfer(
-                &env.current_contract_address(),
-                &loan.borrower,
-                &loan.collateral,
-            );
+            return_collateral(env, &loan);
         }
         return;
     }
@@ -789,4 +817,25 @@ fn settle(env: &Env, mut loan: Loan) {
         Cured { loan_id: loan.id }.publish(env);
     }
     save_loan(env, &loan);
+}
+
+/// Hand collateral back after the loan is closed. A stock issuer can freeze an account, and
+/// a refused transfer must not keep the loan open, so it is set aside instead.
+fn return_collateral(env: &Env, loan: &Loan) {
+    let sent = token::TokenClient::new(env, &loan.asset).try_transfer(
+        &env.current_contract_address(),
+        &loan.borrower,
+        &loan.collateral,
+    );
+    if matches!(sent, Ok(Ok(()))) {
+        return;
+    }
+    let key = Key::Unreturned(loan.borrower.clone(), loan.asset.clone());
+    let before: i128 = env.storage().persistent().get(&key).unwrap_or(0);
+    put(env, &key, &(before + loan.collateral));
+    CollateralHeld {
+        loan_id: loan.id,
+        collateral: loan.collateral,
+    }
+    .publish(env);
 }

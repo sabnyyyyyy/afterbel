@@ -75,6 +75,7 @@ store('live', {
     reflector: REFLECTOR,
     token: xlm,
     contracts: { priceGuard: guard, stockDesk: desk, loanBook: book },
+    ...(live.xlm && { retiredLoanBooks: [...(live.xlm.retiredLoanBooks ?? []), live.xlm.contracts.loanBook] }),
   },
 });
 console.log(`Pool holds ${show((await read(await connect(book), 'pool')).cash)} test dollars. Saved deployments/live.json`);

@@ -6,11 +6,18 @@ import { connect, errorCode, key, load, now, read, send, show, sleep } from './l
 
 const UNKNOWN_LOAN = 4;
 
-async function visit(book, liquidator, loan_id) {
-  const [loan, health] = await Promise.all([
-    read(book, 'loan', { loan_id }),
-    read(book, 'health', { loan_id }),
-  ]);
+/** Loans read at the same time. One by one, a flood of tiny loans could hide one that needs help. */
+const AT_ONCE = 10;
+/** Closed loans, by contract. They never open again, so they are read only once. */
+const closed = new Map();
+
+const look = async (book, loan_id) => ({
+  loan_id,
+  loan: await read(book, 'loan', { loan_id }),
+  health: await read(book, 'health', { loan_id }),
+});
+
+async function act(book, liquidator, { loan_id, loan, health }) {
   if (!health.market_open || !health.price_usable) return undefined;
 
   if (health.liquidatable > 0n) {
@@ -33,14 +40,24 @@ async function visit(book, liquidator, loan_id) {
  */
 export async function sweep(book, liquidator) {
   const actions = [];
+  const { contractId } = book.options;
+  if (!closed.has(contractId)) closed.set(contractId, new Set());
+  const gone = closed.get(contractId);
   const last = Number(await read(book, 'next_loan'));
-  for (let id = 1; id < last; id += 1) {
-    try {
-      const done = await visit(book, liquidator, BigInt(id));
-      if (done) actions.push({ loan: id, ...done });
-    } catch (error) {
-      if (errorCode(error) === UNKNOWN_LOAN) continue; // already closed
-      actions.push({ loan: id, error: String(error.message).split('\n')[0] });
+  const ids = Array.from({ length: last - 1 }, (_, i) => i + 1).filter((id) => !gone.has(id));
+  for (let i = 0; i < ids.length; i += AT_ONCE) {
+    const group = ids.slice(i, i + AT_ONCE);
+    const found = await Promise.allSettled(group.map((id) => look(book, BigInt(id))));
+    for (const [n, { value, reason }] of found.entries()) {
+      try {
+        if (reason) throw reason;
+        // One at a time: every transaction uses the next number of the same account.
+        const done = await act(book, liquidator, value);
+        if (done) actions.push({ loan: group[n], ...done });
+      } catch (error) {
+        if (errorCode(error) === UNKNOWN_LOAN) gone.add(group[n]);
+        else actions.push({ loan: group[n], error: String(error.message).split('\n')[0] });
+      }
     }
   }
   return actions;
@@ -76,7 +93,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   // Loans opened before the contract was replaced still need looking after.
   const stockBooks = [contracts.loanBook, ...retiredLoanBooks];
   const pools = [{ books: stockBooks, desk: contracts.stockDesk, tokens: stocks.map((s) => s.token) }];
-  if (xlm) pools.push({ books: [xlm.contracts.loanBook], desk: xlm.contracts.stockDesk, tokens: [xlm.token], keep: await balanceOf(xlm.token, signer.publicKey()) });
+  if (xlm) pools.push({ books: [xlm.contracts.loanBook, ...(xlm.retiredLoanBooks ?? [])], desk: xlm.contracts.stockDesk, tokens: [xlm.token], keep: await balanceOf(xlm.token, signer.publicKey()) });
   for (const pool of pools) {
     pool.books = await Promise.all(pool.books.map((id) => connect(id, signer)));
     pool.desk = await connect(pool.desk, signer);

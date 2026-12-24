@@ -1,63 +1,63 @@
 {
   "network": "testnet",
   "prices": "SIMULATED",
-  "finished": "2026-12-24T15:38:11.281Z",
+  "finished": "2026-12-24T18:40:41.737Z",
   "log": [
     {
       "step": "lender gets test dollars",
-      "hash": "fcc242d5dd7702e74617715b3eb0a56d4d0fb613312cae0d407e624124f57ab0"
+      "hash": "8b4a6f472d657eb608f12fc7b11bb9b9717b2fbd220e73cd88bd82e3d401b8b3"
     },
     {
       "step": "get test shares",
-      "hash": "4e0be3e54ef0d9b1ce914ce3d687550b5db162678086b23f15249cb1ecb0a12c"
+      "hash": "42f1264d3d1833457126eadec4cf00ceac8f0a1570331fe66c76ae9637b8e12b"
     },
     {
       "step": "get test dollars",
-      "hash": "ffdc272a28f139d10489aef68cb436da9924d0589ce5527a82a353d4468ef4ce"
+      "hash": "e812037ed88969b45fe0d0828efe1b7ca0952fb2a2ba2f26e02a233e40808cd7"
     },
     {
       "step": "deposit 1000",
-      "hash": "00279619c667d0ad6ea5b525e105504a9b152cd6e102a0d08978f421eb48ad03"
+      "hash": "9ff939dbc9c35d8ba7eca8310b6228d878c8934da19b67902539dc4b4b1a0c70"
     },
     {
       "step": "borrow the maximum, 1104.99",
-      "hash": "745aa7aded017e81407907e46d073d1d3114a234dda507a5011a5d605ab40859"
+      "hash": "7964c34297591eca5d02c3c1b1884a8f3c497981dc180b2449f26ebae2c321d7"
     },
     {
       "step": "add 10 shares",
-      "hash": "da2382146f6319bec58835229930ecbb749e1e6af69ba694eb4b919b7852ffe5"
+      "hash": "24bb63db7833b3a5acdc34eb0cb6389e1c83737cb8aad8a244b49852ffead873"
     },
     {
       "step": "take 5 shares out",
-      "hash": "261e0f2222917735ab167466d776ee58c3f07ab7ce4330f4363df662f39a88d6"
+      "hash": "0cc1b7f2cd15ed8f1330484c269310278b5bddafc19981bbba69c50a71544d53"
     },
     {
       "step": "repay 200",
-      "hash": "f2e415ea4387be1af2e972a7148c1764eceb02e00427cba5fb855c45eb9380e2"
+      "hash": "c601ca18312f0972768035ef57ed55d76a93cb041d555147996acd7d5517b986"
     },
     {
       "step": "repay the rest",
-      "hash": "e431da8c99893fcac49335612e7a9cc317ad9402332a00b92cd9d79e3c0160b1"
+      "hash": "6740c3ab5d5905afdd4efc633979a4747129948fb1e021a79b62bab09c6d10ec"
     },
     {
       "step": "borrow again",
-      "hash": "c4aeadff5dad7081081fd8d203642389a031248c3a310e0366d259e7378ba690"
+      "hash": "28999dbdaa061a8f93477f7aa28f08da087753cb4713eac21a4903ac256a1047"
     },
     {
       "step": "sell shares to close",
-      "hash": "efd3b1402a42c9feb426725ef5f5ea38741f30584d079d0fcc2ff0ea84d16cf8"
+      "hash": "c628713a543509a7cc0b2057428b60ce9e33230f1c92b3713b1b70e3cf991e2a"
     },
     {
       "step": "buy shares for 100",
-      "hash": "19b6255ab50bcc44fee700dabd0f0fd3d38b019d535cf00c24ceeacaa28feddd"
+      "hash": "d09211979d30bdfe153466cc4d567368756dba1d7fc76bc7037a102009984431"
     },
     {
       "step": "sell 1 share",
-      "hash": "3a33ee37452b16f251261ac0eea1a283bef0b46c4e06bd79e4be1c0b8c1e3ca1"
+      "hash": "be9af4d9469369e6cb3890a15b496db65dbe50ed75440869bb2544565daa9300"
     },
     {
       "step": "withdraw everything",
-      "hash": "441f9a9998f336e35ccabe5c6a27d3e5d50abece646ca189c835cbbccc547136"
+      "hash": "bbf8eb1800487cff58b0e41b8f32f318bf079321d0791a6d185a21958a12bfd4"
     }
   ]
 }

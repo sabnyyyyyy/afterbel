@@ -173,3 +173,19 @@ fn publish_rejects_bad_input_and_needs_the_publisher() {
     assert!(t.guard.try_set_feed(&t.asset, &900, &1_000).is_err());
     assert!(t.guard.try_set_publisher(&t.asset).is_err());
 }
+
+/// A known limit, not a feature: the jump check stops mistakes, not a thief with the
+/// publisher's key. Real money needs several independent sources.
+#[test]
+fn a_stolen_publisher_key_can_walk_the_price_down() {
+    let t = setup();
+    t.guard.add_session(&START, &(START + 6 * HOUR));
+    let mut price = P;
+    for second in 1..=8 {
+        t.at(START + second);
+        assert!(t.guard.publish(&t.asset, &price, &(START + second)));
+        price = price * 91 / 100;
+    }
+    let q = t.guard.quote(&t.asset);
+    assert!(q.usable && q.price < P * 6 / 10, "{}", q.price);
+}

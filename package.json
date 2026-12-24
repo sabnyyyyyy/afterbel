@@ -23,5 +23,8 @@
   },
   "workspaces": [
     "web"
-  ]
+  ],
+  "overrides": {
+    "axios": "^1.23.0"
+  }
 }

@@ -21,7 +21,7 @@ const DESK: Record<number, string> = {
   1: 'Enter an amount above zero.',
   2: 'There is no fresh price for this stock right now.',
   3: 'The price moved past your limit. Check the new amount and try again.',
-  4: 'The trading limit for this market closure is used up. Try again when the market opens.',
+  4: 'The desk has reached its limit for this stock until the market opens. Try a smaller amount.',
   5: 'The desk does not hold enough to fill this trade.',
 };
 

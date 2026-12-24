@@ -81,7 +81,7 @@ fn round_trip_costs_the_spread() {
 }
 
 #[test]
-fn closure_widens_the_spread_and_caps_volume_until_the_next_session() {
+fn closure_widens_the_spread_and_limits_each_direction_until_the_next_session() {
     let t = setup();
     t.price_at(100, CLOSE - 60);
     t.guard.add_session(&(CLOSE + 1_000), &(CLOSE + 2_000));
@@ -93,13 +93,20 @@ fn closure_widens_the_spread_and_caps_volume_until_the_next_session() {
         .try_buy(&t.user, &t.stock.address, &(3_990 * UNIT), &1)
         .is_err());
     t.desk.buy(&t.user, &t.stock.address, &(3_985 * UNIT), &1);
+    // The limit is used up for buying. Selling moves away from it.
     assert!(t
         .desk
-        .try_sell(&t.user, &t.stock.address, &UNIT, &1)
+        .try_buy(&t.user, &t.stock.address, &UNIT, &1)
+        .is_err());
+    t.desk.sell(&t.user, &t.stock.address, &UNIT, &1);
+    t.stock.mint(&t.user, &(200 * UNIT));
+    assert!(t
+        .desk
+        .try_sell(&t.user, &t.stock.address, &(110 * UNIT), &1)
         .is_err());
     t.price_at(100, CLOSE + 1_900);
     t.env.ledger().set_timestamp(CLOSE + 2_001);
-    t.desk.sell(&t.user, &t.stock.address, &UNIT, &1);
+    t.desk.sell(&t.user, &t.stock.address, &(50 * UNIT), &1);
 }
 
 #[test]
@@ -121,4 +128,19 @@ fn rejects_slippage_empty_inventory_stale_price_and_strangers() {
         .desk
         .try_withdraw_inventory(&t.usd.address, &t.user, &1)
         .is_err());
+}
+
+#[test]
+fn trading_back_and_forth_cannot_use_up_the_closed_market_limit() {
+    let t = setup();
+    t.price_at(100, CLOSE - 60);
+    t.env.ledger().set_timestamp(CLOSE + 10);
+    let s = &t.stock.address;
+    for _ in 0..10 {
+        let shares = t.desk.buy(&t.user, s, &(1_000 * UNIT), &1);
+        t.desk.sell(&t.user, s, &shares, &1);
+    }
+    let other = Address::generate(&t.env);
+    t.stock.mint(&other, &(20 * UNIT));
+    t.desk.sell(&other, s, &(20 * UNIT), &1);
 }

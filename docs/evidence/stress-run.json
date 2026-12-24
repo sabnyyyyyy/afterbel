@@ -1,194 +1,106 @@
 {
   "network": "testnet",
   "prices": "SIMULATED",
-  "finished": "2026-12-24T15:17:08.865Z",
-  "loanBook": "CCRGM46KYHWKMRX5QONCVKAGOV5HWLUAZDBZCUZSFJNYJXBEXZGHZAQ4",
+  "finished": "2026-12-24T18:39:17.786Z",
+  "loanBook": "CADRCEAGPSLLJZPAOB6RSR7WHRCEVQO2ZWGMWXUT3FQZL2WPYDYUDMQQ",
   "log": [
     {
-      "step": "price 14.24 accepted",
-      "hash": "7f3f3e09bc1ead02d37fe2fa1dc023d8c59aecba23f9915680469328b5e657a5"
-    },
-    {
-      "step": "price 15.52 accepted",
-      "hash": "cd5f91034cf2931dee9d923bde168e6264fc1c7cdb97e65dec6703f55ff1c470"
-    },
-    {
-      "step": "price 16.92 accepted",
-      "hash": "e4b29db887a0e6c0384fe3264c582e19de2f5480c9dda1a934089066cfcd6bf6"
-    },
-    {
-      "step": "price 18.44 accepted",
-      "hash": "e5ffff20b123e07d6f122e9f816f9dccd9ce34ea7ec498434ef878c60c09135c"
-    },
-    {
-      "step": "price 20.1 accepted",
-      "hash": "b299f98c0eae01ec15eece6b7a3fcf9db8aedd59d174fa29a93bfea07c2979a3"
-    },
-    {
-      "step": "price 21.91 accepted",
-      "hash": "8d805a39ff171e719a043442997cc209d478181d27e9d8d90eac062720a20123"
-    },
-    {
-      "step": "price 23.88 accepted",
-      "hash": "c3bd789f829065109db7a70b8d09d660433d69303fcc489c594f288aefde8bbb"
-    },
-    {
-      "step": "price 26.03 accepted",
-      "hash": "4875601849230950b9f5bbb9f527ebb555bb43d32fadf36bc5f9a326ca3bef56"
-    },
-    {
-      "step": "price 28.37 accepted",
-      "hash": "7794130023f057a3d3ef7e426c050f3599bd2ba55190ed5cbc5746c09423a4fa"
-    },
-    {
-      "step": "price 30.92 accepted",
-      "hash": "6665e35c3d6a38e157da588f05b6bb0cf4576ce844351bdbba91332abf564564"
-    },
-    {
-      "step": "price 33.7 accepted",
-      "hash": "0cfc0fb47ffa68fc870da32d46f9c4215698e76c38dedbdb4733ac9455a5156d"
-    },
-    {
-      "step": "price 36.73 accepted",
-      "hash": "743d25809832fc53bd72d698a6e86d4a9510ab1d2c2c333ddf83945cbdfc0ed4"
-    },
-    {
-      "step": "price 40.04 accepted",
-      "hash": "b28fe6329ff7086816116e64265938d017526c4cb5fadca6843097b5db70742b"
-    },
-    {
-      "step": "price 43.64 accepted",
-      "hash": "d7c02100a5d4f70938e33160a9c500d1ad9aa1b633d13f1d7f7ba17fe4b38b42"
-    },
-    {
-      "step": "price 47.57 accepted",
-      "hash": "c03c9612218ce8b88c970cec0358f5627d021872ea4c40c5be2f81d9cc97c0c2"
-    },
-    {
-      "step": "price 51.85 accepted",
-      "hash": "bc3b6b1e3503996b43d23e966f8d1ddf5f284802dc9e8c0113995f31accca18f"
-    },
-    {
-      "step": "price 56.52 accepted",
-      "hash": "23806646b06374acfb045151298a54bfce0350a3d5894044fde8b910ba812abc"
-    },
-    {
-      "step": "price 61.61 accepted",
-      "hash": "94c5b44704cc817a0579171f4de2f05d6682cdd8d9b6d24c35de3314da8e015c"
-    },
-    {
-      "step": "price 67.15 accepted",
-      "hash": "824ffb689e9ce50a24a0d19ea18f138e4a2cce1b66a2d70a27f9243b5bdd3d09"
-    },
-    {
-      "step": "price 73.19 accepted",
-      "hash": "df803e9f88ba085e155b3744c0a89dd7646ef135469568c3deb8346d162ba14b"
-    },
-    {
-      "step": "price 79.78 accepted",
-      "hash": "e2e7f508ff6aaa7e51b4c08b38990da7c9ee271050917aa8d2bea73c33c5d33f"
-    },
-    {
-      "step": "price 86.96 accepted",
-      "hash": "6513fc882bc9f76a152ec34d5a25ee0636b45c674eb53624a46d216d671b9d7f"
-    },
-    {
-      "step": "price 94.79 accepted",
-      "hash": "1f965441553a795e77b4acc261a592fce48a6abc31303420d2f1dc3b40a761bc"
+      "step": "market opened (simulated session)",
+      "hash": "b6a4ba8dad2683b871750b12b28b0c4d402fae12ed46f1a7b0ab8c85d64b16c6"
     },
     {
       "step": "price 100 accepted",
-      "hash": "79cbb2a958203d89e3923e64ec780889976e56ccd74de7f08a3589a807f84055"
+      "hash": "894fbe223c355ba39610c6601b13b1203808cc28e0b40bf576a347e942345f1a"
     },
     {
       "step": "loan 3: 2900 against 60 shares",
-      "hash": "7c30c281eda5bbb0f83f2ac977f1669211fac61b360fdd906372afeee5ccbf78"
-    },
-    {
-      "step": "loan 1: 2900 against 60 shares",
-      "hash": "a64f5e85075e529c87ca1ba2c6666e017700e060702f09c3adb760a4e2a92d0d"
-    },
-    {
-      "step": "loan 2: 1000 against 40 shares",
-      "hash": "87171b2065c95d7e63198fb6e8b9e0dad9b80d10cb7e2c53fdd844c4121b4472"
-    },
-    {
-      "step": "loan 5: 2900 against 60 shares",
-      "hash": "20a42a9069e77923cf6dc0ec90fef148ac7c9c5c6646fbc56b112d0ed6a6f260"
+      "hash": "9d940433255b2bbe26a31a4f03eed268f7190db912e3abe1985b6ea77ccd04b5"
     },
     {
       "step": "loan 4: 2900 against 60 shares",
-      "hash": "fccfff5805927fd81807579b08838b8148feb0e0e5ba846fedc43fc32452f975"
+      "hash": "df669bd1e9fdf443d9099d0e245e0ca2e35821c2ef33245b03bcb3cda788dd34"
     },
     {
-      "step": "loan 1 repaid: 2900.03",
-      "hash": "92457833ac628a7b5a98f7fb4bb0f7011a741542d1db570743ea67ae8c24031b"
+      "step": "loan 1: 1000 against 40 shares",
+      "hash": "6814866fa3985b52ae988c2f1b14eca47f5496a33b0798185b71f33b69de84d1"
     },
     {
-      "step": "loan 5 closed by selling 29.09 shares",
-      "hash": "ecdeb0bdad8e84a9061109c25d250e988f6c378b805d86f3895971996622ddaa"
+      "step": "loan 2: 2900 against 60 shares",
+      "hash": "94dd0bb54b9a76aadad622d257947b632d8a57def34bdb924d3e26347fef1f52"
+    },
+    {
+      "step": "loan 5: 2900 against 60 shares",
+      "hash": "7abca1fb1205edaa2dda6572f18fa35499cc4b8285a3d202ad7afcbc20e9f504"
+    },
+    {
+      "step": "loan 5 repaid: 2900.02",
+      "hash": "a10bf38b25a738c8881338b8a260ffbda44c870af46f8da14819bfb7528d8bd0"
+    },
+    {
+      "step": "loan 4 closed by selling 29.09 shares",
+      "hash": "11197d1f495a67654a37dcf753a01203abd6982318d6849bcee3c60b31892ee1"
     },
     {
       "step": "price 91 accepted",
-      "hash": "bd2388857bb6aaa79f42b99beed38908701214700d9dba78c6799524a6ce0a24"
+      "hash": "62d1907930e7f5b9e28d779be6cfad212e08694d62f65a34cd92370510b33ec2"
     },
     {
       "step": "price 83 accepted",
-      "hash": "94633290dbea1cce9b27a0d72d74c9c510eb8431f6f8aab7a1a1b651fc607a39"
+      "hash": "db05b472df87e74749ee3b927fa21310b40c3c3fa77cac05d69cc9c53d4596de"
     },
     {
       "step": "price 75 accepted",
-      "hash": "9ce2d4b8b857e24b3776579a2c16f511002224cde53e4c6338fc787d0def41e8"
+      "hash": "5c02725cd89e9c8464352825d95a3349ef795ea18f53d341adf3216b697e463a"
     },
     {
       "step": "price 73 accepted",
-      "hash": "7d9cd609b3f736946ddc7fcf4b2b7000b00a046e2238c7d607e5ba2e85031fed"
+      "hash": "2995f8018c697a8748c87dee93473d0b2f61d5e594216ba605532787d6b0b85b"
     },
     {
       "step": "refused: liquidation before a margin call",
       "contractError": 15
     },
     {
-      "step": "margin_call loan 3",
-      "hash": "d636fabe4e36ed155488110af4d638b88f4158a351ddf407ea84ad69392e7f23"
+      "step": "margin_call loan 2",
+      "hash": "eb64f0293216ab2a3fc6e88c4b71a2347d1a96fee104c3914f1b58e7d2b5407f"
     },
     {
-      "step": "margin_call loan 4",
-      "hash": "ef72000577e01bdef04405c40d2a1488f82736e4a270d32820f7349de2ee4f48"
+      "step": "margin_call loan 3",
+      "hash": "d25809c02f6c4efafb4f16dec9f6084cb3c0ebc796527aabb7b2e31974190540"
     },
     {
       "step": "refused: liquidation during the cure period",
       "contractError": 16
     },
     {
-      "step": "loan 3 cured with 20 more shares",
-      "hash": "80a7eca7beeda1ad4e97cc4369eabd65fd78a673cd0241ff76308f6a8972f679"
+      "step": "loan 2 cured with 20 more shares",
+      "hash": "ca66793c435e9abaa3106793039338b90abdf3f5b3b1bd52f2440d43ec46eb23"
     },
     {
-      "step": "liquidate loan 4: 1495.20 for 21.51 shares",
-      "hash": "929b4298c35a4326c6bebc869f3a42a6a5f64f8b9a4b325ea28106965b08e9b6"
+      "step": "liquidate loan 3: 1495.14 for 21.51 shares",
+      "hash": "eb40949e55bed1b8969aebcd5e7b37b9bee18b4989035e845693a6f298a8ca6b"
     },
     {
-      "step": "margin_call loan 2",
-      "hash": "7436021dee2c37b6b1c6c4c489af75fd25b1ae0465da99aae29af2c1b393c9cc"
+      "step": "margin_call loan 1",
+      "hash": "669fb7b32114a509c2d97ff7e043e34884a600855ff55cfd3fb52534ffba43e2"
     },
     {
-      "step": "liquidate loan 2: 1018.00 for 14.64 shares",
-      "hash": "556ebdded000101601fc07239b76c1fe25812699b53546568590c3736746775d"
+      "step": "liquidate loan 1: 1017.00 for 14.63 shares",
+      "hash": "5d3029a7da88fb5ec640e07d4eab396e49221a61efde1586ede1925d5578fba1"
     },
     {
-      "step": "loan 4 healthy again, kept 38.49 of 60 shares"
+      "step": "loan 3 healthy again, kept 38.49 of 60 shares"
     },
     {
-      "step": "overdue loan 2 closed, borrower holds 85.36 of 100 shares"
+      "step": "overdue loan 1 closed, borrower holds 85.37 of 100 shares"
     },
     {
-      "step": "keeper sold 36.15 shares for 2630.95",
-      "hash": "bf45f0858da0a38361f5fa1013d01d879453ed929e4acb2c20c2f41fd28f5e3b"
+      "step": "keeper sold 36.13 shares for 2629.83",
+      "hash": "fff0e44b86ed5de04101049d191becc730cc893e9bda79ef8ed5c716022641cf"
     },
     {
       "step": "price 44 HELD, waiting for confirmation",
-      "hash": "bbde6b3fc7405db219392798475c6df6d5f8f6542afecf588af519392ba296d0"
+      "hash": "378611059afd70e8f899c88fef64304aca3cc1928ffd04b8319ae2289c985081"
     },
     {
       "step": "refused: liquidation on an unconfirmed price",
@@ -196,31 +108,31 @@
     },
     {
       "step": "price 44.2 accepted",
-      "hash": "91456133f8a0bdb02eea9732cefd63b4989672c1688c215d6ab578dec1a244d9"
+      "hash": "acb581588fa17473246bad65460c1ea8bdce689c4871dfe17bc35b4472d5862b"
     },
     {
-      "step": "liquidate loan 3: 2384.32 for 56.64 shares",
-      "hash": "843a0cf67a598b8c26b731a12cb4c3312f7ae408b1e1a25fe054952efe1eee64"
+      "step": "liquidate loan 2: 2384.24 for 56.64 shares",
+      "hash": "c902b9f8f8e4ceb4d4ec499265f2802518a461d5e8bf170474c504a0f0cd6cba"
     },
     {
-      "step": "liquidate loan 4: 1167.31 for 27.73 shares",
-      "hash": "6fd7d38a087c5ad77a36e04177abf43bd89ea245df226766851e2e5b55f20d0b"
+      "step": "liquidate loan 3: 1167.33 for 27.73 shares",
+      "hash": "c397e7b79757ddea1af6b4d1f32a72a6d91032f60826d41d6a3bac1180dfee71"
     },
     {
       "step": "bought 2.26 shares for 100",
-      "hash": "47f7e94d9c8c5efe6fec32c3650d9b771329b534e035f6717fd683010d1e8ea6"
+      "hash": "31568f6e250518e46593ff728e45722af74a545be81c1f63a938e01db7d66b4e"
     },
     {
       "step": "lender withdrew 1000.01 for 1000 pool shares",
-      "hash": "2060306a21d9441bddddc1d1ba403f648cf940d2dfb228eac9563205c600efb7"
+      "hash": "55833553f12842489c44ed2b02afe8c1f3d2ec30d4b7ba2c610b3606b62841bd"
     },
     {
-      "step": "platform share claimed: 1.81",
-      "hash": "c4db576418829818830bbf2c824f1085c46175145200ac198d4eee1be8c97c6c"
+      "step": "platform share claimed: 1.70",
+      "hash": "77353713aab7a7b66e1aef96d8edbe3d8d75d5e484778af5e8472c1639a4a22f"
     },
     {
       "step": "pool balance equals cash, reserve and platform share",
-      "usd": "998263.08"
+      "usd": "998262.03"
     }
   ]
 }

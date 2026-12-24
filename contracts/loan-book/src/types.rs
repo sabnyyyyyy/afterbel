@@ -140,6 +140,8 @@ pub enum Key {
     Shares(Address),
     Loan(u64),
     LoansOf(Address),
+    /// Collateral of closed loans the borrower could not receive: (borrower, asset).
+    Unreturned(Address, Address),
 }
 
 #[contracterror]
@@ -205,6 +207,14 @@ pub struct Repaid {
 
 #[contractevent]
 pub struct CollateralChanged {
+    #[topic]
+    pub loan_id: u64,
+    pub collateral: i128,
+}
+
+/// The loan is closed, but its token refused to go back to the borrower.
+#[contractevent]
+pub struct CollateralHeld {
     #[topic]
     pub loan_id: u64,
     pub collateral: i128,

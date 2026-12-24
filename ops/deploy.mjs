@@ -4,13 +4,15 @@
 // stress  SIMULATED prices and minutes instead of days, to exercise calls and liquidation
 //
 // `--replace` deploys everything again. `--replace-book` deploys only a new loan contract and
-// keeps prices, tokens and the desk. Loans in the old contract stay there.
+// keeps prices, tokens and the desk. Loans in the old contract stay there. Add `--replace-desk`
+// for a new trading desk as well.
 
 import { cli, connect, deployed, ensureKey, key, load, send, store, usd } from './lib.mjs';
 
 const kind = process.argv[2];
 if (!['live', 'stress'].includes(kind)) throw new Error('Usage: deploy.mjs live|stress');
 const bookOnly = process.argv.includes('--replace-book');
+const newDesk = !bookOnly || process.argv.includes('--replace-desk');
 const old = deployed(kind) ? load(kind) : undefined;
 if (bookOnly ? !old : old && !process.argv.includes('--replace')) {
   throw new Error(`deployments/${kind}.json ${old ? 'exists. Pass --replace or --replace-book' : 'does not exist'}.`);
@@ -51,10 +53,10 @@ for (const s of stocks) {
     ? old.stocks.find((o) => o.ticker === s.ticker).token
     : token(`Test ${s.name}`, `t${s.ticker}`, s.faucet);
 }
-const desk = bookOnly ? old.contracts.stockDesk : deploy('stock_desk', [
+const desk = !newDesk ? old.contracts.stockDesk : deploy('stock_desk', [
   '--admin', admin,
   '--config', JSON.stringify({
-    guard, usd: dollar, open_spread_bps: 30, closed_spread_bps: 150, closed_cap: String(usd(250_000)),
+    guard, usd: dollar, open_spread_bps: 30, closed_spread_bps: 150, closed_cap: String(usd(80_000)),
   }),
 ]);
 const book = deploy('loan_book', [
@@ -82,8 +84,8 @@ for (const s of stocks) {
   const [open_ltv, closed_ltv, cure_ltv, call_ltv, hard_ltv] = s.risk;
   if (!bookOnly) {
     await send(guardClient, 'set_feed', { asset: s.token, max_age: 1_200n, max_jump_bps: 1_000 });
-    await send(await connect(s.token, adminKey), 'mint', { to: desk, amount: usd(s.inventory) });
   }
+  if (newDesk) await send(await connect(s.token, adminKey), 'mint', { to: desk, amount: usd(s.inventory) });
   await send(bookClient, 'set_market', {
     asset: s.token,
     risk: { open_ltv, closed_ltv, cure_ltv, call_ltv, hard_ltv, bonus_bps: 500 },
@@ -92,8 +94,8 @@ for (const s of stocks) {
 }
 const dollarClient = await connect(dollar, adminKey);
 await send(dollarClient, 'mint', { to: lender, amount: usd(1_000_000) });
+if (newDesk) await send(dollarClient, 'mint', { to: desk, amount: usd(2_000_000) });
 if (!bookOnly) {
-  await send(dollarClient, 'mint', { to: desk, amount: usd(2_000_000) });
   await send(dollarClient, 'mint', { to: cli(['keys', 'address', names[2]]), amount: usd(250_000) }); // for liquidations
 }
 await send(await connect(book, key(names[3])), 'deposit', { lender, usd: usd(1_000_000) });

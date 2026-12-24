@@ -2,10 +2,12 @@
 //! Buys and sells test stocks against the test dollar at the guarded price plus a spread.
 //!
 //! The desk trades from its own inventory: it is not an exchange and it does not route
-//! orders anywhere. While the market is closed it charges a wider spread and stops after a
-//! fixed volume per closure, which bounds what anyone can earn from news it cannot price.
+//! orders anywhere. While the market is closed it charges a wider spread and limits how much of
+//! each stock it buys or sells on balance, which bounds what news it cannot price may cost it.
 
-use shared::{bump_instance, mul_down, mul_up, PriceGuardClient, BPS, UNIT};
+use shared::{
+    bump_instance, mul_down, mul_up, PriceGuardClient, BPS, TTL_EXTEND, TTL_THRESHOLD, UNIT,
+};
 use soroban_sdk::{
     contract, contracterror, contractevent, contractimpl, contracttype, panic_with_error, token,
     Address, Env,
@@ -21,7 +23,8 @@ pub struct Config {
     pub usd: Address,
     pub open_spread_bps: u32,
     pub closed_spread_bps: u32,
-    /// Most USD the desk trades during one closure, across all stocks.
+    /// Most USD of one stock the desk buys or sells on balance during one closure. Trades in
+    /// opposite directions cancel out, so trading back and forth does not use it up.
     pub closed_cap: i128,
 }
 
@@ -29,8 +32,8 @@ pub struct Config {
 pub enum Key {
     Admin,
     Config,
-    /// (session close, USD traded since)
-    ClosedVolume,
+    /// (session close, USD bought by traders minus USD sold since)
+    ClosedNet(Address),
 }
 
 #[contracterror]
@@ -106,7 +109,7 @@ impl StockDesk {
             panic_with_error!(&env, Error::Slippage);
         }
         if !open {
-            use_closed_cap(&env, usd);
+            use_closed_cap(&env, &asset, usd);
         }
         let desk = env.current_contract_address();
         let stock = token::TokenClient::new(&env, &asset);
@@ -143,7 +146,7 @@ impl StockDesk {
             panic_with_error!(&env, Error::Slippage);
         }
         if !open {
-            use_closed_cap(&env, usd);
+            use_closed_cap(&env, &asset, -usd);
         }
         let desk = env.current_contract_address();
         let dollar = token::TokenClient::new(&env, &config(&env).usd);
@@ -196,15 +199,17 @@ fn pricing(env: &Env, asset: &Address) -> (i128, i128, bool) {
     (q.price, spread as i128, q.market_open)
 }
 
-fn use_closed_cap(env: &Env, usd: i128) {
+fn use_closed_cap(env: &Env, asset: &Address, usd: i128) {
     let c = config(env);
     let session = PriceGuardClient::new(env, &c.guard).session_key();
-    let store = env.storage().instance();
-    let (key, used): (u64, i128) = store.get(&Key::ClosedVolume).unwrap_or((0, 0));
-    let used = if key == session { used } else { 0 };
-    let total = used.checked_add(usd).expect("overflow");
-    if total > c.closed_cap {
+    let store = env.storage().persistent();
+    let key = Key::ClosedNet(asset.clone());
+    let (of, net): (u64, i128) = store.get(&key).unwrap_or((0, 0));
+    let net = if of == session { net } else { 0 };
+    let net = net.checked_add(usd).expect("overflow");
+    if net.abs() > c.closed_cap {
         panic_with_error!(env, Error::ClosedCapReached);
     }
-    store.set(&Key::ClosedVolume, &(session, total));
+    store.set(&key, &(session, net));
+    store.extend_ttl(&key, TTL_THRESHOLD, TTL_EXTEND);
 }

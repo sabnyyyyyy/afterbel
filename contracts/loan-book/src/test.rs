@@ -206,7 +206,9 @@ fn borrow_and_repay_returns_all_collateral_and_pays_lenders() {
     let grown = t.book.pool_assets();
     assert!((0..=1).contains(&(grown - 100_010 * UNIT)));
     let shares = t.book.shares_of(&t.lender);
-    assert_eq!(t.book.withdraw(&t.lender, &shares), grown);
+    // All but the first deposit's locked shares, worth 0.0001 dollars.
+    let left = grown - t.book.withdraw(&t.lender, &shares);
+    assert!((LOCKED_SHARES..=LOCKED_SHARES + 1).contains(&left));
 }
 
 #[test]
@@ -742,4 +744,103 @@ fn books_balance_under_random_use_3() {
 #[test]
 fn books_balance_under_random_use_4() {
     (31..=40).for_each(random_run);
+}
+
+// ------------------------------------------------ abuse, found in the December 2026 review
+
+#[test]
+fn dust_repayments_cannot_hold_back_the_lenders_fees() {
+    let t = setup();
+    let id = t.loan();
+    t.price_at(100, BELL + 120);
+    let second = t.book.borrow(
+        &t.borrower,
+        &t.stock.address,
+        &(10 * UNIT),
+        &(100 * UNIT),
+        &1,
+    );
+    t.at(BELL + 7 * DAY);
+    t.book.repay(&t.borrower, &id, &(9_999 * UNIT));
+    let start = t.book.pool_assets();
+    let coming = pool::unvested(&t.book.pool(), BELL + 7 * DAY);
+    assert!(coming > 9 * UNIT);
+    // Every six hours someone pays one unit, the smallest amount there is.
+    for step in 1..=28 {
+        t.at(BELL + 7 * DAY + step * 6 * HOUR);
+        t.book.repay(&t.borrower, &second, &1);
+    }
+    let credited = t.book.pool_assets() - start;
+    assert!(
+        credited * 100 >= coming * 99,
+        "{credited} of {coming} credited after a week"
+    );
+    t.check_books();
+}
+
+#[test]
+fn the_first_lender_cannot_round_away_the_next_deposit() {
+    let t = setup();
+    let everything = t.book.shares_of(&t.lender);
+    t.book.withdraw(&t.lender, &(everything - 50_000 * UNIT));
+    let id = t.loan();
+    t.at(BELL + 60 + 7 * DAY);
+    t.book.repay(&t.borrower, &id, &(9_999 * UNIT));
+    t.at(BELL + 60 + 20 * DAY);
+    // The only lender leaves a single share behind, which then holds the rounding remainder.
+    let held = t.book.shares_of(&t.lender);
+    t.book.withdraw(&t.lender, &(held - 1));
+    assert!(t.book.pool().shares > LOCKED_SHARES);
+    // So the next lender gets out what they put in.
+    t.usd.mint(&t.keeper, &(7 * UNIT));
+    let shares = t.book.deposit(&t.keeper, &(7 * UNIT));
+    let back = t.book.withdraw(&t.keeper, &shares);
+    assert!(
+        7 * UNIT - back < UNIT / 1_000,
+        "lost {} units",
+        7 * UNIT - back
+    );
+}
+
+/// A regulated stock token can freeze an account. That must not protect its loan.
+#[test]
+fn a_frozen_borrower_does_not_block_liquidation() {
+    use soroban_sdk::testutils::IssuerFlags;
+    let t = setup();
+    let sac = t
+        .env
+        .register_stellar_asset_contract_v2(Address::generate(&t.env));
+    sac.issuer().set_flag(IssuerFlags::RevocableFlag);
+    let asset = sac.address();
+    let issuer = token::StellarAssetClient::new(&t.env, &asset);
+    issuer.mint(&t.borrower, &(100 * UNIT));
+    t.guard.set_feed(&asset, &900, &5_000);
+    t.book.set_market(&asset, &risk(), &(1_000_000 * UNIT));
+    t.at(BELL + 60);
+    t.guard.publish(&asset, &(100 * UNIT), &(BELL + 60));
+    let id = t
+        .book
+        .borrow(&t.borrower, &asset, &(100 * UNIT), &(4_000 * UNIT), &0);
+    issuer.set_authorized(&t.borrower, &false);
+
+    let late = BELL + 7 * DAY + 120;
+    t.at(late);
+    t.guard.publish(&asset, &(100 * UNIT), &late);
+    t.book.margin_call(&id);
+    let after = BELL + 8 * DAY + 3 * HOUR;
+    t.at(after);
+    t.guard.publish(&asset, &(100 * UNIT), &after);
+    let (_, seized) = t.book.liquidate(&t.keeper, &id, &(9_999 * UNIT), &0);
+    assert!(seized < 100 * UNIT);
+    assert_eq!(code(t.book.try_loan(&id)), Error::UnknownLoan as u32);
+
+    // The rest waits for the borrower, and only for the borrower.
+    let rest = 100 * UNIT - seized;
+    assert_eq!(t.book.unreturned(&t.borrower, &asset), rest);
+    assert!(t.book.try_claim_collateral(&t.borrower, &asset).is_err());
+    issuer.set_authorized(&t.borrower, &true);
+    assert_eq!(t.book.claim_collateral(&t.borrower, &asset), rest);
+    assert_eq!(issuer.balance(&t.borrower), rest);
+    assert_eq!(issuer.balance(&t.book.address), 0);
+    assert!(t.book.try_claim_collateral(&t.borrower, &asset).is_err());
 }
