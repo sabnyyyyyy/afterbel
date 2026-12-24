@@ -117,6 +117,11 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
       for (const action of done) {
         console.log(new Date(now() * 1000).toISOString(), JSON.stringify(action));
       }
+      if (!process.argv.includes('--watch')) {
+        console.log(`done, ${done.length} actions`);
+        // A single run reports failure, so that a scheduled job shows it.
+        if (done.some((action) => action.error)) process.exitCode = 1;
+      }
     } catch (error) {
       if (!process.argv.includes('--watch')) throw error;
       console.error(new Date().toISOString(), String(error.message).split('\n')[0]);

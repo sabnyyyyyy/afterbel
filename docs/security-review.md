@@ -35,7 +35,7 @@ Setiap celah kontrak di bawah dibuktikan dulu dengan tes serangan yang berhasil 
 | **Kritis** | **Satu kunci menentukan harga saham.** Pencurinya bisa memindahkan harga lebih dari 40% dalam 8 detik, karena batas 10% berlaku per kiriman. Harga palsu bisa dipakai untuk melikuidasi dengan murah atau menguras pool | Diterima di testnet. Ditunjukkan oleh tes `a_stolen_publisher_key_can_walk_the_price_down`. Untuk mainnet butuh beberapa sumber harga independen. XLM memakai Reflector dan tidak terkena |
 | Tinggi | Satu kunci admin bisa mengganti pengirim harga, penerima fee, dan batas pinjaman baru | Pinjaman berjalan memakai batas saat dibuka. Untuk mainnet butuh multisig dan jeda waktu |
 | Sedang | Desk memakai harga yang bisa berumur sampai 20 menit. Orang yang melihat harga lebih baru bisa untung dari desk | Token uji tidak bernilai |
-| Sedang | Keeper hanya berjalan di satu laptop | Siapa pun bisa memanggil margin call dan likuidasi |
+| Sedang | Keeper bergantung pada satu jadwal GitHub Actions, sekitar tiap 15 menit, yang bisa terlambat | Siapa pun bisa memanggil margin call dan likuidasi |
 | Sedang | Lender bisa menarik dana saat harga jatuh, sebelum kerugian dibukukan | Belum ditangani |
 | Rendah | Token uji gratis, jadi banyak akun bisa menghabiskan pool uji | Pool bisa diisi ulang admin |
 | Rendah | `npm audit` masih melaporkan celah di paket turunan Stellar Wallets Kit | `elliptic`, `zod`, dan `stream-json` tidak ditemukan di JavaScript yang dikirim ke browser |

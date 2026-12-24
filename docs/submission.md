@@ -1,6 +1,6 @@
 # Bahan submit DoraHacks
 
-Disusun 25 Des 2026 untuk [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail). Deadline 30 Des 2026 03:00 WIB. Tombol submit terakhir ditekan pengguna.
+Disusun 25 Des 2026 untuk [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail). Deadline 30 Des 2026 03:00 WIB. Dikirim pengguna 25 Des 2026: https://dorahacks.io/build/56384
 
 ## Isian singkat
 
@@ -11,7 +11,8 @@ Disusun 25 Des 2026 untuk [Stellar Hacks: Full Orbit](https://dorahacks.io/hacka
 | Category | Crypto / Web3 |
 | Sub-categories | DeFi, Lending, RWA |
 | Layer-1 | Stellar |
-| Layer-2, appchain, ekosistem lain | Kosong |
+| Layer-2, appchain | Kosong, karena tidak dipakai |
+| Other open source ecosystems | MetaMask, Reflector |
 | Website | https://www.afterbell.web.id |
 | GitHub | https://github.com/sabnyyyyyy/afterbel |
 | X | https://x.com/AfterbellLoans |
@@ -111,7 +112,7 @@ Kalau ditanya **"bedanya dengan swap?"**: swap menjual asetnya. Di sini aset han
 ## Risiko yang masih ada saat submit
 
 - Satu kunci menentukan harga saham, dan satu kunci admin mengatur batas pinjaman baru. Hanya layak untuk testnet.
-- Keeper berjalan di satu laptop. Kalau laptop mati, margin call tidak dimulai otomatis, tetapi siapa pun bisa memanggilnya.
+- Keeper berjalan lewat jadwal GitHub Actions sekitar tiap 15 menit dan bisa terlambat. Siapa pun juga bisa memanggil margin call.
 - Jadwal otomatis harga saham di GitHub baru bisa dibuktikan Senin 28 Des 21:30 WIB.
 - Pinjaman saham di kontrak terbaru belum dicoba dengan MetaMask.
 - Nama Afterbell belum dicek mereknya.

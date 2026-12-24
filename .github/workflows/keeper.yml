@@ -1,0 +1,44 @@
+# Looks at every open loan on testnet, starts margin calls and liquidates when the contracts allow it.
+#
+# Needs one repository secret, KEY_STOCKLOAN_KEEPER: a testnet key that holds test dollars.
+# It has no special rights in the contracts. How to add it: docs/wallet-and-fees.md
+name: Keeper
+
+on:
+  schedule:
+    # Day and night, because XLM never closes. One short pass each time instead of a job that never
+    # ends; a margin call leaves at least 24 hours, so a late start does little harm.
+    - cron: '4,19,34,49 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: keeper
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sweep:
+    # Forks have no key, so there is nothing for them to do.
+    if: github.repository == 'sabnyyyyyy/afterbel'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      # No install scripts, so no package runs code of its own before the key is in use.
+      - run: npm ci --ignore-scripts --workspaces=false
+      - name: Look at every loan once
+        env:
+          KEY_STOCKLOAN_KEEPER: ${{ secrets.KEY_STOCKLOAN_KEEPER }}
+        run: |
+          if [ -z "$KEY_STOCKLOAN_KEEPER" ]; then
+            echo "::error::Add the repository secret KEY_STOCKLOAN_KEEPER first."
+            exit 1
+          fi
+          node ops/keeper.mjs

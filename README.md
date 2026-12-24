@@ -231,7 +231,7 @@ Known limits:
 - Loan limits and fees are our assumptions. They are not calibrated on price history.
 - If a stock falls faster than loans can be reduced, the reserve pays first and lenders share the rest of the loss.
 - One key sets all stock prices, and its thief could fake them. Real money would need several independent sources. This and other open risks are in the [security review](docs/security-review.md), which was not an independent audit.
-- Stock prices are published by a [GitHub workflow](.github/workflows/prices.yml) while the market is open, and GitHub may start it late. The keeper, which starts margin calls and liquidations, still runs on our own computer. XLM loans do not need the publisher.
+- Stock prices are published by a [GitHub workflow](.github/workflows/prices.yml) while the market is open, and GitHub may start it late. The keeper, which starts margin calls and liquidations, is a [second workflow](.github/workflows/keeper.yml) that looks at every loan about every 15 minutes. It can be late too, and anyone else can make the same calls. XLM loans do not need the publisher.
 - The XLM pool is funded by us and takes no deposits yet. Margin calls and liquidations have not been run on it; its loan contract is the same code that was tested with simulated prices.
 
 ## How to run
@@ -260,7 +260,7 @@ CARGO_TARGET_DIR=target-wasm stellar contract build --optimize
 | `npm run deploy:live` | Deploys a new copy. Creates and funds testnet keys in the Stellar CLI keystore |
 | `node ops/deploy.mjs live --replace-book` | Deploys only a new loan contract and keeps prices, tokens and the desk |
 | `npm run prices -- --watch` | Publishes stock prices every five minutes. [A GitHub workflow](.github/workflows/prices.yml) can do this while the market is open |
-| `npm run keeper -- --watch` | Starts margin calls and liquidates when allowed |
+| `npm run keeper` | Looks at every loan once, starts margin calls and liquidates when allowed. `-- --watch` repeats it every minute. [A GitHub workflow](.github/workflows/keeper.yml) can do this |
 | `npm run deploy:stress`, `npm run stress` | Deploys the simulated-price copy and runs every loan ending on it |
 | `node ops/deploy-xlm.mjs`, `node ops/xlm-flow.mjs` | Deploys the XLM pool, and tests its loans with the live price |
 | `npm run test:web-flow` | Runs the website's own transaction code on the simulated-price copy |

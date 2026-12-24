@@ -72,6 +72,30 @@ stellar contract invoke --id CCQNE7WWPJOELFD4IO2YUOGH5AQKUCGAWU77F7MVLD4RVKYKACM
 
 Pool XLM adalah kontrak terpisah dengan fee dan wallet penerimanya sendiri. Pakai perintah yang sama dengan `--id CBGZJLKL5BXH7UIOA7WQXNJ4XG5JGOPO2V4N6KXLMUCQPK3YMWXSJ756`. Kalau wallet penerima diganti, ganti di kedua kontrak.
 
+## Keeper otomatis di GitHub Actions
+
+[keeper.yml](../.github/workflows/keeper.yml) memeriksa semua pinjaman sekali tiap sekitar 15 menit, siang dan malam, karena XLM tidak pernah tutup. Workflow itu butuh kunci `stockloan-keeper`. Kunci ini tidak punya hak khusus di kontrak. Pencurinya hanya bisa mengambil isi walletnya: dolar uji dan XLM testnet.
+
+1. Kirim kuncinya ke GitHub Secrets. Kuncinya tidak muncul di layar:
+
+```powershell
+stellar keys secret stockloan-keeper | gh secret set KEY_STOCKLOAN_KEEPER --repo sabnyyyyyy/afterbel
+```
+
+2. Setelah berkas workflow ada di GitHub, coba jalankan:
+
+```powershell
+gh workflow run keeper.yml --repo sabnyyyyyy/afterbel
+```
+
+3. Lihat hasilnya:
+
+```powershell
+gh run list --workflow keeper.yml --repo sabnyyyyyy/afterbel
+```
+
+Status merah berarti ada pinjaman yang gagal diproses, atau jaringan testnet sedang bermasalah. Putaran berikutnya mencoba lagi. Jangan jalankan keeper di laptop bersamaan, karena keduanya memakai akun yang sama.
+
 ## Harga otomatis di GitHub Actions
 
 [prices.yml](../.github/workflows/prices.yml) mengirim harga saham selama bursa buka, jadi laptop tidak harus menyala. Workflow itu butuh satu kunci: `stockloan-publisher`. Kunci ini tidak bisa menarik dana secara langsung, tetapi **pencurinya bisa memalsukan harga saham**: menurunkannya untuk melikuidasi pinjaman dengan murah, atau menaikkannya untuk meminjam lebih dari nilai jaminan. Di testnet isinya uang uji. Untuk uang sungguhan satu kunci seperti ini tidak cukup. Pinjaman XLM tidak terpengaruh.
