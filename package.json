@@ -1,0 +1,27 @@
+{
+  "name": "stock-loans",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "deploy:live": "node ops/deploy.mjs live",
+    "deploy:stress": "node ops/deploy.mjs stress",
+    "prices": "node ops/publish-prices.mjs",
+    "test:wallet": "node ops/test-wallet.mjs",
+    "keeper": "node ops/keeper.mjs",
+    "stress": "node ops/stress.mjs",
+    "test:web-flow": "node ops/web-flow.mjs",
+    "test:web": "node --test web/lib/web.test.ts",
+    "test:ops": "node --test ops/calendar.test.mjs",
+    "dev": "npm run dev -w web",
+    "build:web": "npm run build -w web"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.5.0"
+  },
+  "workspaces": [
+    "web"
+  ]
+}

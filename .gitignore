@@ -1,0 +1,14 @@
+target/
+node_modules/
+.next/
+.env
+.env.*
+!.env.example
+.secrets/
+*.log
+test_snapshots/
+target-wasm/
+.next-simulated/
+next-env.d.ts
+*.tsbuildinfo
+design/renders/

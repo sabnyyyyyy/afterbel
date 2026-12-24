@@ -1,0 +1,183 @@
+'use client';
+
+import { CircleAlert, CircleCheck, X } from 'lucide-react';
+import { useId, type ReactNode } from 'react';
+import { marketStatus } from '@/lib/market-hours';
+import { duration, when } from '@/lib/format';
+import { SIMULATED, txUrl } from '@/lib/config';
+import { useChain, useNow } from './provider';
+
+export function AmountField({
+  label,
+  value,
+  onChange,
+  unit,
+  hint,
+  onMax,
+  invalid,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  unit: string;
+  hint?: ReactNode;
+  onMax?: () => void;
+  invalid?: boolean;
+}) {
+  const id = useId();
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <div className="field-box" data-invalid={invalid || undefined}>
+        <input
+          id={id}
+          inputMode="decimal"
+          autoComplete="off"
+          placeholder="0"
+          value={value}
+          aria-invalid={invalid}
+          aria-describedby={`${id}-hint`}
+          onChange={(e) => onChange(e.target.value)}
+        />
+        <span>{unit}</span>
+        {onMax && (
+          <button type="button" className="button small quiet" onClick={onMax}>
+            Max
+          </button>
+        )}
+      </div>
+      <p className="hint" id={`${id}-hint`}>
+        {hint}
+      </p>
+    </div>
+  );
+}
+
+export function Choice<T extends string | number>({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: { value: T; text: string; note?: string }[];
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  const name = useId();
+  return (
+    <fieldset className="choice">
+      <legend>{label}</legend>
+      <div>
+        {options.map((o) => (
+          <label key={o.value}>
+            <input
+              type="radio"
+              name={name}
+              checked={o.value === value}
+              onChange={() => onChange(o.value)}
+            />
+            <span>
+              <b>{o.text}</b>
+              {o.note && <small>{o.note}</small>}
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+export function Rows({ items }: { items: [ReactNode, ReactNode][] }) {
+  return (
+    <dl className="rows">
+      {items.map(([k, v], i) => (
+        <div key={i}>
+          <dt>{k}</dt>
+          <dd>{v}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** Says whether the US market is open and when that changes, in the reader's own time. */
+export function MarketStatus() {
+  const now = useNow();
+  if (!now) return <span className="status">Checking market hours</span>;
+  if (SIMULATED) return <span className="status">Simulated market</span>;
+  const { open, changesAt } = marketStatus(now);
+  return (
+    <span className="status" data-open={open}>
+      <i aria-hidden />
+      {open ? 'Market open' : 'Market closed'}
+      {changesAt && (
+        <span>
+          {open ? 'closes' : 'opens'} in {duration(changesAt - now)}
+        </span>
+      )}
+    </span>
+  );
+}
+
+export function NoticeBar() {
+  const { notice, dismiss } = useChain();
+  return (
+    <div className="notice-region" role="status" aria-live="polite">
+      {notice && (
+        <div className="notice" data-kind={notice.kind}>
+          {notice.kind === 'done' ? <CircleCheck aria-hidden /> : <CircleAlert aria-hidden />}
+          <p>
+            {notice.text}{' '}
+            {notice.hash && (
+              <a href={txUrl(notice.hash)} target="_blank" rel="noreferrer">
+                View transaction
+              </a>
+            )}
+          </p>
+          <button type="button" className="icon-button" onClick={dismiss} aria-label="Dismiss">
+            <X aria-hidden />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** A button that signs something. Offers to connect first when there is no wallet. */
+export function ActionButton({
+  children,
+  disabled,
+  busyText,
+  method,
+  onClick,
+  quiet,
+}: {
+  children: ReactNode;
+  disabled?: boolean;
+  busyText: string;
+  method: string;
+  onClick: () => void;
+  quiet?: boolean;
+}) {
+  const { address, readOnly, busy, connect } = useChain();
+  if (!address) {
+    return (
+      <button type="button" className="button" onClick={connect}>
+        Connect wallet
+      </button>
+    );
+  }
+  return (
+    <button
+      type="button"
+      className={quiet ? 'button quiet' : 'button'}
+      disabled={disabled || readOnly || Boolean(busy)}
+      onClick={onClick}
+    >
+      {busy === method ? busyText : children}
+    </button>
+  );
+}
+
+export const priceAge = (time: bigint) => `Price from ${when(time)}`;

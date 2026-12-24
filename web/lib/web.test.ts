@@ -1,0 +1,88 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { Account, Keypair, Networks, Operation, TransactionBuilder } from '@stellar/stellar-sdk';
+import { explain, hashOf, isCancelled } from './errors.ts';
+import { amountText, duration, parseAmount } from './format.ts';
+import { cureEnds, marketStatus, newYorkMidnight } from './market-hours.ts';
+import { WalletMismatch, checkSigned } from './signed.ts';
+
+const at = (text: string) => Date.parse(text) / 1000;
+
+test('amounts survive a round trip and bad input is refused', () => {
+  assert.equal(parseAmount('1,234.5'), 12_345_000_000n);
+  assert.equal(parseAmount('.5'), 5_000_000n);
+  assert.equal(parseAmount('0.00000019'), 1n);
+  for (const bad of ['', '.', '-1', '1e5', 'abc', '1.2.3']) assert.equal(parseAmount(bad), undefined);
+  assert.equal(amountText(12_345_000_000n), '1234.5');
+  assert.equal(amountText(1n), '0.0000001');
+});
+
+test('durations read naturally', () => {
+  assert.equal(duration(90), '2 min');
+  assert.equal(duration(3 * 3600), '3 h');
+  assert.equal(duration(92.5 * 3600), '3 days 20 h');
+});
+
+test('market status over the Christmas closure', () => {
+  assert.deepEqual(marketStatus(at('2026-12-24T17:00:00Z')), {
+    open: true,
+    changesAt: at('2026-12-24T18:00:00Z'),
+  });
+  assert.deepEqual(marketStatus(at('2026-12-26T12:00:00Z')), {
+    open: false,
+    changesAt: at('2026-12-28T14:30:00Z'),
+  });
+});
+
+test('the cure period needs trading time and ends while the market is open', () => {
+  // Wednesday 11:00: 24 hours later.
+  assert.equal(cureEnds(at('2026-12-16T16:00:00Z')), at('2026-12-17T16:00:00Z'));
+  // Friday 15:00: one hour on Friday, one on Monday.
+  assert.equal(cureEnds(at('2026-12-18T20:00:00Z')), at('2026-12-21T15:30:00Z'));
+  // Christmas Eve 12:00, one hour before the early close.
+  assert.equal(cureEnds(at('2026-12-24T17:00:00Z')), at('2026-12-28T15:30:00Z'));
+});
+
+test('New York midnight', () => {
+  assert.equal(newYorkMidnight(at('2026-12-24T03:00:00Z')), at('2026-12-23T05:00:00Z'));
+});
+
+test('a wallet answer is used only if it signs our transaction for our account on testnet', () => {
+  const [me, other] = [Keypair.random(), Keypair.random()];
+  const build = (bumpTo: string, networkPassphrase: string = Networks.TESTNET) =>
+    new TransactionBuilder(new Account(me.publicKey(), '1'), { fee: '100', networkPassphrase, timebounds: { minTime: 0, maxTime: 0 } })
+      .addOperation(Operation.bumpSequence({ bumpTo }))
+      .build();
+  const asked = build('5').toXDR();
+  const signedBy = (tx: ReturnType<typeof build>, ...keys: Keypair[]) => {
+    tx.sign(...keys);
+    return tx.toXDR();
+  };
+  checkSigned(asked, signedBy(build('5'), me), me.publicKey());
+  checkSigned(asked, signedBy(build('5'), other, me), me.publicKey());
+  for (const bad of [
+    asked,
+    signedBy(build('5'), other),
+    signedBy(build('6'), me),
+    signedBy(build('5', Networks.PUBLIC), me),
+  ]) {
+    assert.throws(() => checkSigned(asked, bad, me.publicKey()), WalletMismatch);
+  }
+});
+
+test('failures say what happened and what to do', () => {
+  const hash = 'ab'.repeat(32);
+  assert.match(explain({ code: -4, message: 'User declined access' }, 'borrow'), /cancelled/);
+  assert.ok(isCancelled({ code: -1, message: 'The user closed the modal.' }));
+  assert.ok(!isCancelled(new Error('Varial is not connected')));
+  assert.match(explain(new WalletMismatch('x'), 'borrow'), /Switch it to testnet/);
+  const mainnetOnly = { code: -4, message: 'Unknown network passphrase: Test SDF Network ; September 2015' };
+  assert.match(explain(mainnetOnly, 'faucet'), /does not accept Stellar testnet/);
+  assert.match(explain(new TypeError('Failed to fetch'), 'faucet'), /testnet did not answer/);
+  assert.match(explain(new Error('Network Error'), 'faucet'), /testnet did not answer/);
+  const pending = new Error(`Waited 60 seconds for transaction to complete. Sent transaction: {"status": "PENDING", "hash": "${hash}"}`);
+  assert.match(explain(pending, 'borrow'), /may still go through/);
+  assert.equal(hashOf(pending), hash);
+  assert.equal(hashOf(new Error(`Transaction failed ${hash}`)), hash);
+  assert.match(explain(new Error('HostError: Error(Contract, #7)'), 'borrow'), /no fresh price/);
+});

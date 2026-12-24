@@ -1,0 +1,67 @@
+{
+  "network": "testnet",
+  "prices": "SIMULATED",
+  "wallet": "stand-in, ops/test-wallet.mjs",
+  "log": [
+    {
+      "step": "Ambil saham uji",
+      "hash": "6be76a2d32fdd666cd3cf05e060b38c667f7d4b222e9394384ccd4808be01c78"
+    },
+    {
+      "step": "Ambil dolar uji",
+      "hash": "1dd010429f747b83fe376cfe47986546540a2356fbf36281902c9617ac243182"
+    },
+    {
+      "step": "Pinjam 1.104,99 dengan jaminan 50 saham",
+      "hash": "9a470cd8563641ca8d0c135efebada5a953fd8f11f74587d51a1cfc384467480"
+    },
+    {
+      "step": "Tambah 10 saham",
+      "hash": "247d597a787a4c853b0a7f8ccacf19220333026d26f8d13ad12387048e0a0fe3"
+    },
+    {
+      "step": "Tarik 5 saham",
+      "hash": "c415b64d22b3fde8d9b43ac958b6c66ee9b0756df16d98c856ea085b9cb9605a"
+    },
+    {
+      "step": "Lunasi 200",
+      "hash": "118ef0b26490ddb33762d2d9c10f23a9e1479ff3b92ff866d72e42f8185364ba"
+    },
+    {
+      "step": "Lunasi sisanya",
+      "hash": "5f06e2f8d44c91a3999264cf94a258bdb02c9f95c6b564649fd272a61824f7f4"
+    },
+    {
+      "step": "Beli saham seharga 100",
+      "hash": "b4e7ea81d3625624f5a87553cac0ad068492389e40b8ebab960a812f4c059562"
+    },
+    {
+      "step": "Jual 1 saham",
+      "hash": "33daa9cf8dc83b627c1c1ddb183ea6e34cabcc282a402416f92175b45f17fe06"
+    },
+    {
+      "step": "Setor 1.000 ke pool",
+      "hash": "db48408fcc06e64f08092ea0bc0bb4a7d3fc31d0f3fc68b2aaca00420566931c"
+    },
+    {
+      "step": "Tarik semuanya dari pool",
+      "hash": "488c006688ac9896cd8acd15479fa6c8dfea242ba40b6317f764bdac809650ea"
+    },
+    {
+      "step": "Pinjam 300",
+      "hash": "f73015f23a39469d1a4c7c89cb1811d4095f3f40b16153ef4c7b45f2f4bd2899"
+    },
+    {
+      "step": "Jual saham untuk menutup pinjaman",
+      "hash": "8fc807c74e256e862d1001cc8b052093c5402076133e761274d0d8948ae55dd5"
+    },
+    {
+      "step": "Pinjam 300 di layar HP",
+      "hash": "dd365bd33ef89ecfc190dd0db55240557af8da90896d54a1527c90b8822b3559"
+    },
+    {
+      "step": "Lunasi di layar HP",
+      "hash": "20721935bc8ad17d08ace144b2884a013de0ba4fd1aff1f56c619bb8e567a320"
+    }
+  ]
+}

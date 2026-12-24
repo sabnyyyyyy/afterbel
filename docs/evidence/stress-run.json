@@ -1,0 +1,134 @@
+{
+  "network": "testnet",
+  "prices": "SIMULATED",
+  "finished": "2026-12-24T10:36:33.011Z",
+  "loanBook": "CC6F7V5OOQBJO7HDJCSASOAP3JF2EBDLVJA4ITMWESLIAWKHOYFHOZ7K",
+  "log": [
+    {
+      "step": "market opened (simulated session)",
+      "hash": "62c8ecb1421ea023bd5df1d2f6dbf4804e55e7732d56c60153335094a4c76978"
+    },
+    {
+      "step": "price 100 accepted",
+      "hash": "ce4a0e731a8aa09e56c9fab43038e4cab05a6ea5acd58477cd50e40eed4b0e97"
+    },
+    {
+      "step": "loan 1: 1000 against 40 shares",
+      "hash": "065fa6328f1c6b3be11e95760c6952b1a2c5dc0e0242fc794eda6692f48254c5"
+    },
+    {
+      "step": "loan 3: 2900 against 60 shares",
+      "hash": "ea7617ec6118e903d2ee3b42b25202faf063e03ac53d3a962a0352d37fdb3925"
+    },
+    {
+      "step": "loan 4: 2900 against 60 shares",
+      "hash": "9cffbc66a4c1bac697de3714ed4fd6dba5dcf41cc3296e155f9e956c72e66b48"
+    },
+    {
+      "step": "loan 2: 2900 against 60 shares",
+      "hash": "b19bdb7b20efbd72e245cde7bcb4e3c4caff4f7c006e456b4ece41f59a69e801"
+    },
+    {
+      "step": "loan 5: 2900 against 60 shares",
+      "hash": "bd882a838732d1fbb870bffa9e547cc029f91467838c02a1fb356271b576a6dc"
+    },
+    {
+      "step": "loan 3 repaid: 2900.02",
+      "hash": "b63858ce6202de01e1dafabc82959ba7ccf857312fa9ede8c3682f9847781a93"
+    },
+    {
+      "step": "loan 4 closed by selling 29.09 shares",
+      "hash": "eeca8d68af12dd93973e88deedf8608c73797bffec1dd4e56cee15cb645c6955"
+    },
+    {
+      "step": "price 91 accepted",
+      "hash": "7f6028e8a2bc1ef599a6805075abe77ad707d332f994e1eaca9bca40cfe2ce20"
+    },
+    {
+      "step": "price 83 accepted",
+      "hash": "63bfd9f44578991a941fe8fe5d4a211ad50d89fadebbd1287de41ab47689c95d"
+    },
+    {
+      "step": "price 75 accepted",
+      "hash": "1bb5a829c81e23bd7fa83e7921667864a0c2d7e8cc4c3c2beba7cbfb155f914d"
+    },
+    {
+      "step": "price 73 accepted",
+      "hash": "96a014d61ba49d02fae758b847e90eda8c920b43907ac7d9e0d7143d29a6622d"
+    },
+    {
+      "step": "refused: liquidation before a margin call",
+      "contractError": 15
+    },
+    {
+      "step": "margin_call loan 2",
+      "hash": "5501468d08281ecaa2187de61327c923d1944d522ae524f4e0279615e6a02c18"
+    },
+    {
+      "step": "margin_call loan 5",
+      "hash": "0a6c5bc98076174c17eab56ceccfd3c3aba8e7b1e3d0f438d8d650a41de9b7da"
+    },
+    {
+      "step": "refused: liquidation during the cure period",
+      "contractError": 16
+    },
+    {
+      "step": "loan 2 cured with 20 more shares",
+      "hash": "6aeba080f89ddd928944d1a73ee93c3fc36fc41f749b3f2fe8f4274e8b8306f3"
+    },
+    {
+      "step": "liquidate loan 5: 1495.12 for 21.51 shares",
+      "hash": "2450b50f4f2738e3bcebc436edf44c209460c456802a9d99faf6eb98d833075a"
+    },
+    {
+      "step": "margin_call loan 1",
+      "hash": "b20d02fb97be1e067826057ebb6049a51034636b2c13bfd4fd667ad72a94343a"
+    },
+    {
+      "step": "liquidate loan 1: 1016.00 for 14.61 shares",
+      "hash": "f6f3ac35b49d7dc77db37af2b40d42d0cc64aff0d1d60a17a9e2f1199acee7ac"
+    },
+    {
+      "step": "loan 5 healthy again, kept 38.49 of 60 shares"
+    },
+    {
+      "step": "overdue loan 1 closed, borrower holds 85.39 of 100 shares"
+    },
+    {
+      "step": "keeper sold 36.12 shares for 2628.76",
+      "hash": "7681d33693e66b420615d6831e89074de68fdc92963399c01602ca38c482faf1"
+    },
+    {
+      "step": "price 44 HELD, waiting for confirmation",
+      "hash": "6fd5973df9ed56dc7e995b699467d79e1d1748ef715175fb707fb6c8d29d04c1"
+    },
+    {
+      "step": "refused: liquidation on an unconfirmed price",
+      "contractError": 7
+    },
+    {
+      "step": "price 44.2 accepted",
+      "hash": "35d2b06347c3b7f91dfe059aa141067d4381bae0adedc426fbdde23117a1c907"
+    },
+    {
+      "step": "liquidate loan 2: 2384.24 for 56.64 shares",
+      "hash": "ffe7cb94984524bc32243bd1c1a1b8c67f8b9464566f2d074b7e78c12b36b342"
+    },
+    {
+      "step": "liquidate loan 5: 1167.35 for 27.73 shares",
+      "hash": "8d791fc0780c75171d20de3ed92c8367d485f46f647dc5e5c3a19766197ad025"
+    },
+    {
+      "step": "bought 2.26 shares for 100",
+      "hash": "0cfb5997375ad344b3a28e08e021be6213ab8fb16aca07e3379d24b828076dd2"
+    },
+    {
+      "step": "lender withdrew 1000.01 for 1000 pool shares",
+      "hash": "4f2210abdb18f9ef40d8c21f9f9608c2b611290b04721c8d1a84b2e68df50d31"
+    },
+    {
+      "step": "pool balance equals cash plus reserve",
+      "usd": "998262.74"
+    }
+  ]
+}

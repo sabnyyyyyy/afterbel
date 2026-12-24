@@ -1,0 +1,28 @@
+{
+  "network": "testnet",
+  "prices": "delayed quotes, one publisher",
+  "deployed": "2026-12-24T10:25:05.985Z",
+  "contracts": {
+    "priceGuard": "CDFN7UYNKTDSPONUJNFYHMBOYSRGVGJ3BWTC53OANXC7NNI43H6S6L2I",
+    "stockDesk": "CD756F5GAWO63AUFF4MCJ4JRBZVNYDKYIM3ENTU5KFKGMXLOB227ETFN",
+    "loanBook": "CCDM3KQ7AOIKLWDQD6MGYMGJDXW5YKT3IXX4DZZAZN4SQH2A2VAE7P54",
+    "testDollar": "CAJOUQ4UEHA6TVYZ27KXIWZJMULX2R5MBZ2XU7XKZUGK7FFLWUFYBB2V"
+  },
+  "stocks": [
+    {
+      "ticker": "TSLA",
+      "name": "Tesla",
+      "token": "CCO7LOOI7Z7LIDQHOLBE6HCEL5CCVFLZN5UH5CB6RXO5IOQ4NRCIDWJE"
+    },
+    {
+      "ticker": "AAPL",
+      "name": "Apple",
+      "token": "CBSH3Y2TC2PEOVLNW5OSVKENOT3WKDJTRYX6M6NF4TGWHYQEPZ7L2CMN"
+    },
+    {
+      "ticker": "SPY",
+      "name": "S&P 500 ETF",
+      "token": "CBLGZ3ZRZJO4VCFSR7R5IJVHP22NGY4424CK6CDOUWIIQN3TZZMOIQFL"
+    }
+  ]
+}
