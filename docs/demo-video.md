@@ -1,6 +1,6 @@
 # Video demo
 
-2 menit 20 detik, 1920×1080, 30 fps, teks dan narasi bahasa Inggris. Hasil render ada di `video/out/afterbell-demo.mp4` dan sengaja tidak masuk Git.
+2 menit 20 detik, 1920×1080, 30 fps, teks dan narasi bahasa Inggris. Hasil render ada di `video/out/afterbell-demo.mp4` dan sengaja tidak masuk Git. Videonya ditayangkan di [X](https://x.com/AfterbellLoans/status/2136182135338029524) pada 25 Des 2026.
 
 ## Isi
 

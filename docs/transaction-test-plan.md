@@ -138,6 +138,13 @@ Rekaman demo mengulang alurnya di website dengan wallet pengganti:
 | Pinjam 250 dengan jaminan 2 TSLA, 7 hari | [e83c3ce28c…](https://stellar.expert/explorer/testnet/tx/e83c3ce28c7386d4c3e67c41742d825e12a567f0b3cde6979a13ff74620d5c35) |
 | Lunasi, saham kembali | [84891eb930…](https://stellar.expert/explorer/testnet/tx/84891eb930f15e4c83f336768e0611da486ad45eacad6610ef74eee778a93b33) |
 
+25 Des 2026, akun yang sama, di pool XLM terbaru saat bursa tutup:
+
+| Langkah | Bukti |
+|---|---|
+| Pinjam $41.16 dengan jaminan 1.000 XLM, 7 hari | [a66317b7c4…](https://stellar.expert/explorer/testnet/tx/a66317b7c4375ccf07a0865e09be7f8a49d3b8541758283232df896a2244f1ba) |
+| Lunasi $41.1747 (fee minimum satu hari $0.0147), 1.000 XLM kembali utuh | [1631d0396e…](https://stellar.expert/explorer/testnet/tx/1631d0396ef560c15ee1eb3e23e30d1d4b3087b5602e32b0a2a2d963876cfe34) |
+
 MetaMask bawaan menolak testnet ([laporan terbuka](https://github.com/MetaMask/connect-stellar/issues/19)), jadi website memakai Stellar Snap ([web/lib/metamask.ts](../web/lib/metamask.ts)). Sebelumnya jalur ini diuji dengan MetaMask pengganti: [1aa11e4add…](https://stellar.expert/explorer/testnet/tx/1aa11e4add54cb9658a1fe2169e01435945d2cf58ff3bbb847b35a20c1285742).
 
 ## Pengingat kalender
@@ -224,6 +231,10 @@ Pinjaman XLM pada jam yang sama, `node ops/xlm-flow.mjs`:
 | platform share claimed: 0.00 | [f5be932606…](https://stellar.expert/explorer/testnet/tx/f5be932606471cde8185991f19ac8c4336efa74355a3e7b76171e2e731903273) |
 | pool balance equals cash, reserve and platform share: 100000.04 | Dibaca dari kontrak |
 
+## Salinan bersih dari GitHub
+
+25 Des 2026, commit `a0cbf11`, folder baru hasil `git clone`: `npm ci` berhasil, pemeriksaan tipe tanpa error, 13 tes website dan ops lolos, dan `npm run build -w web` berhasil. Tes dan build kontrak Rust tidak diulang di salinan ini. Website di salinan ini juga tidak dibuka di browser.
+
 ## Belum diuji
 
 | Uji | Alasan |
@@ -232,7 +243,6 @@ Pinjaman XLM pada jam yang sama, `node ops/xlm-flow.mjs`:
 | Wallet selain MetaMask | Belum ada yang dicoba dengan tanda tangan sungguhan |
 | Berkas `.ics` di aplikasi kalender dan penyimpanan di Google Calendar | Baru isi berkas dan tautannya yang diperiksa |
 | Margin call dan likuidasi di pool XLM | Harga asli tidak bisa kita turunkan. Kode kontraknya sama dengan yang lolos di salinan simulasi |
-| XLM dengan wallet sungguhan | Belum dicoba |
 | Pengingat margin call di browser | Baru unit test |
 | Bitget | Tidak terdeteksi di Edge pengguna; dokumentasi dukungan testnet-nya tidak ditemukan |
 | Margin call asli yang melewati malam atau akhir pekan | Butuh waktu nyata; logikanya diuji di unit test |

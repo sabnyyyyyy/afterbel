@@ -10,7 +10,7 @@
 Fixed-term loans against tokenized US stocks on Stellar.<br>
 While the US market is closed, your loan cannot be liquidated.
 
-**[Open the app](https://www.afterbell.web.id/app)** · [The problem](#the-problem) · [The solution](#the-solution) · [User flow](#user-flow) · [Website guide](#website-guide) · [Proof on testnet](#proof-on-testnet) · [Run it](#run-it)
+**[Open the app](https://www.afterbell.web.id/app)** · **[Watch the demo](https://x.com/AfterbellLoans/status/2136182135338029524)** · [The problem](#the-problem) · [The solution](#the-solution) · [User flow](#user-flow) · [Website guide](#website-guide) · [Proof on testnet](#proof-on-testnet) · [How to run](#how-to-run)
 
 <img src="docs/images/landing.webp" alt="The Afterbell landing page: a stock exchange at night, with the market status under it" width="860">
 
@@ -144,7 +144,7 @@ Add `?address=G…` to any app page to look at an account without a wallet.
 
 ### Try it step by step
 
-1. Open https://www.afterbell.web.id/app, or start the website yourself as shown in [Run it](#run-it).
+1. Open https://www.afterbell.web.id/app, or start the website yourself as shown in [How to run](#how-to-run).
 2. Choose **Connect wallet**. Use Varial (formerly Freighter) set to testnet, or MetaMask.
 3. Under **Test funds**, get testnet XLM, then test dollars, then TSLA shares.
 4. Open **Borrow**, enter shares and dollars, and sign.
@@ -205,6 +205,7 @@ The contracts are written in Rust with `soroban-sdk` 28 and OpenZeppelin's Stell
 | With the market closed for Christmas: a new stock loan at the lower limit, and its repayment. A margin call and a liquidation were refused | [Borrow](https://stellar.expert/explorer/testnet/tx/2d222409b9eadf073fae1a737cb1ca00d59cffaa42b4374e8390f378878cdfb5), [repay](https://stellar.expert/explorer/testnet/tx/2c35aea36f14afe2accec64e0cc0205f5944a38ad488957644c03f860561b0eb) |
 | An XLM loan during the same closure | [Borrow](https://stellar.expert/explorer/testnet/tx/12103e2fad1bd96d020b4927ae04260f6429dbf8b238cd37215452524c0faaf5) |
 | A loan against 2,000 XLM at Reflector's live price, repaid in full, and one closed by selling just enough XLM | [Borrow](https://stellar.expert/explorer/testnet/tx/98742c88708472fddc9fe775f1c406bee142c70b304fb23ccb86ed6bb54f72f4), [repay](https://stellar.expert/explorer/testnet/tx/20a705fe275c9e7f4045dd5524c4d46104593044305f09590a25e1d8a3f62a8d), [sell to close](https://stellar.expert/explorer/testnet/tx/a0cf2f6f3f8ef469e5eba0b66c758f920a47ebc4781d1b6cce861ec805da0e73) |
+| From the same MetaMask wallet, on the current XLM pool: 1,000 XLM in, 41.16 test dollars out, repaid 15 seconds later | [Borrow](https://stellar.expert/explorer/testnet/tx/a66317b7c4375ccf07a0865e09be7f8a49d3b8541758283232df896a2244f1ba), [repay](https://stellar.expert/explorer/testnet/tx/1631d0396ef560c15ee1eb3e23e30d1d4b3087b5602e32b0a2a2d963876cfe34) |
 | First transactions from a real MetaMask wallet | [Test dollars](https://stellar.expert/explorer/testnet/tx/457802f1a92267769a6753ad69b71daf0907d004c6a630b69a871e36f3983b2e), [TSLA test shares](https://stellar.expert/explorer/testnet/tx/caacc615963982035c99ffa9d2092bed17f2dd80e330211777c209f0ce33cc8b) |
 | Margin call, then a fix with more shares (simulated prices) | [Call](https://stellar.expert/explorer/testnet/tx/d636fabe4e36ed155488110af4d638b88f4158a351ddf407ea84ad69392e7f23), [fix](https://stellar.expert/explorer/testnet/tx/80a7eca7beeda1ad4e97cc4369eabd65fd78a673cd0241ff76308f6a8972f679) |
 | Partial liquidation; the borrower keeps 38.49 of 60 shares (simulated prices) | [Liquidation](https://stellar.expert/explorer/testnet/tx/929b4298c35a4326c6bebc869f3a42a6a5f64f8b9a4b325ea28106965b08e9b6) |
@@ -222,7 +223,7 @@ Every transaction, including the refused ones, is in [the test record](docs/tran
 | XLM price | Real, from Reflector's testnet oracle. We cannot change it |
 | Margin calls and liquidations | Real transactions, on a **separate copy with simulated prices** and shorter times |
 | Loan with real stock prices | Tested on 24 December 2026 while the US market was open: borrow, add shares, repay, buy and sell |
-| Real wallet | A loan was opened and repaid with MetaMask on the live website. Other wallets are **not tested yet** |
+| Real wallet | Loans against TSLA and against XLM were opened and repaid with MetaMask. Other wallets are **not tested yet** |
 
 Known limits:
 
@@ -233,7 +234,7 @@ Known limits:
 - Stock prices are published by a [GitHub workflow](.github/workflows/prices.yml) while the market is open, and GitHub may start it late. The keeper, which starts margin calls and liquidations, still runs on our own computer. XLM loans do not need the publisher.
 - The XLM pool is funded by us and takes no deposits yet. Margin calls and liquidations have not been run on it; its loan contract is the same code that was tested with simulated prices.
 
-## Run it
+## How to run
 
 Needs Node 22.12 or newer. This starts the website against the contracts already on testnet, at http://localhost:3100:
 
@@ -279,6 +280,13 @@ CARGO_TARGET_DIR=target-wasm stellar contract build --optimize
 Most of these are in Indonesian.
 
 [Product](docs/product-and-business.md) · [User flows](docs/user-flows.md) · [Architecture](docs/architecture.md) · [Features](docs/feature-matrix.md) · [Roadmap](docs/roadmap.md) · [Test record](docs/transaction-test-plan.md) · [Deployment](docs/deployment.md) · [Wallets and fees](docs/wallet-and-fees.md) · [Research](docs/research-and-sources.md) · [Design references](docs/ui-references.md) · [Handoff](docs/handoff.md)
+
+## License
+
+The code in this repository is under the [MIT License](LICENSE). Packages it installs keep their own licenses. Two are worth knowing:
+
+- The LOBSTR wallet package, which comes with Stellar Wallets Kit and is part of the built website, is under GPL-3.0.
+- [Remotion](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md), used only to make the demo video, has its own license.
 
 ---
 
