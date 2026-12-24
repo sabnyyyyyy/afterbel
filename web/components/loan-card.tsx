@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { addShares, quoteSell, repay, sellToRepay, takeShares, type Loan, type Stock } from '@/lib/chain';
 import { amountText, dollars, duration, parseAmount, percent, shares, when } from '@/lib/format';
 import { goods, isXlm, loanName, quantity } from '@/lib/words';
-import { loanState, priceAt, repayAllAmount, type LoanState } from '@/lib/loan-math';
+import { loanState, priceAt, repayAllAmount, toCure, type LoanState } from '@/lib/loan-math';
 import { DropScale } from './drop-scale';
 import { useChain } from './provider';
 import { ReminderLinks } from './reminder';
@@ -30,15 +30,17 @@ export function nextStep(loan: Loan): string {
     : `${duration(Number(health.cure_seconds_left))} on the clock and ${duration(
     Number(health.cure_open_seconds_left),
   )} of trading left`;
+  const cure = toCure(loan);
+  const fix = `Repay ${dollars(cure.usd, 0)} or add ${shares(cure.add)} ${it} to get to ${percent(risk.cure_ltv)}`;
   switch (loanState(loan)) {
     case 'liquidatable':
-      return `Anyone can repay ${dollars(health.liquidatable)} of this loan and take ${it} for it. Repay or add ${it} now.`;
+      return `Anyone can repay ${dollars(health.liquidatable)} of this loan and take ${it} for it. ${health.overdue ? 'Repay in full' : fix} now.`;
     case 'overdue':
       return call.length
         ? `Repay in full to keep all your ${it}. You have ${left}.`
         : `The loan was due. Repay in full. Once someone reports it, you have 24 hours${allHours ? '' : ' including 2 trading hours'}.`;
     case 'called':
-      return `Repay some of it or add ${it} to get to ${percent(risk.cure_ltv)} or less. You have ${left}.`;
+      return `${fix} or less. You have ${left}.`;
     case 'callable':
       return `${at} A margin call can start ${allHours ? 'at any time' : 'whenever the market is open'}.`;
     case 'near':
@@ -88,7 +90,10 @@ export function LoanCard({ loan, stock }: { loan: Loan; stock: Stock }) {
             <i data-state={state} aria-hidden /> {STATE_TEXT[state]}
           </p>
         </div>
-        <p className="figure">{dollars(loan.health.debt)}</p>
+        <p className="owed">
+          <span>You owe</span>
+          <b className="figure">{dollars(loan.health.debt)}</b>
+        </p>
       </header>
       <p className="advice">{nextStep(loan)}</p>
       <div className="loan-body">
@@ -107,7 +112,6 @@ export function LoanCard({ loan, stock }: { loan: Loan; stock: Stock }) {
               [isXlm(loan.asset) ? 'The XLM is worth' : 'Shares are worth', dollars(loan.health.collateral_value)],
             ]}
           />
-          <ReminderLinks loan={loan} />
         </div>
         <div className="loan-actions">
           <Choice<Action>
@@ -223,6 +227,7 @@ export function LoanCard({ loan, stock }: { loan: Loan; stock: Stock }) {
             </>
           )}
         </div>
+        <ReminderLinks loan={loan} />
       </div>
     </article>
   );

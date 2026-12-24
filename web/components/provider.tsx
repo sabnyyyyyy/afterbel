@@ -118,7 +118,7 @@ export function ChainProvider({ children }: { children: ReactNode }) {
         return true;
       } catch (error) {
         console.error(method, error);
-        setNotice({ kind: 'failed', text: explain(error, method), hash: hashOf(error) });
+        setNotice({ kind: 'failed', text: explain(error, method.split(':')[0]), hash: hashOf(error) });
         return false;
       } finally {
         setBusy(undefined);

@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { DropScale } from '@/components/drop-scale';
 import { useChain, useNow } from '@/components/provider';
 import { TestFunds } from '@/components/test-funds';
-import { ActionButton, AmountField, Choice, Rows, priceAge } from '@/components/ui';
+import { ActionButton, AmountField, Choice, Reading, Rows, priceAge } from '@/components/ui';
 import { borrow } from '@/lib/chain';
 import { amountText, dollars, parseAmount, percent, shares, when } from '@/lib/format';
 import { borrowLimit, choices, feeFor, ltvOf, maxBorrow, priceAt, valueOf } from '@/lib/loan-math';
@@ -24,7 +24,7 @@ export default function Borrow() {
     setTicker(new URLSearchParams(window.location.search).get('stock') ?? undefined);
   }, []);
 
-  if (!market) return <p className="card loading">Reading from testnet</p>;
+  if (!market) return <Reading />;
   const all = choices(market);
   const { stock, pool } = all.find((c) => c.stock.ticker === ticker) ?? all[0];
   const lumens = isXlm(stock.token);

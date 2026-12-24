@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useChain } from '@/components/provider';
-import { ActionButton, AmountField, Choice, Rows } from '@/components/ui';
+import { ActionButton, AmountField, Choice, PoolRows, Reading } from '@/components/ui';
 import { claimPlatformFees, deposit, withdraw } from '@/lib/chain';
 import { PRODUCT } from '@/lib/config';
 import { amountText, dollars, parseAmount, percent } from '@/lib/format';
@@ -11,7 +11,7 @@ export default function Lend() {
   const { market, account, run } = useChain();
   const [side, setSide] = useState<'deposit' | 'withdraw'>('deposit');
   const [text, setText] = useState('');
-  if (!market) return <p className="card loading">Reading from testnet</p>;
+  if (!market) return <Reading />;
 
   const amount = parseAmount(text) ?? 0n;
   const poolShares = account?.poolShares ?? 0n;
@@ -19,8 +19,6 @@ export default function Lend() {
   const depositing = side === 'deposit';
   const available = worth < market.cash ? worth : market.cash;
   const most = depositing ? (account?.usd ?? 0n) : available;
-  const total = market.cash + market.principal;
-  const used = total > 0n ? Number((market.principal * 10_000n) / total) : 0;
   // Close to everything means everything, so no dust is left behind.
   const toBurn =
     market.assets > 0n && amount < (worth * 9_999n) / 10_000n
@@ -76,17 +74,10 @@ export default function Lend() {
             {depositing ? 'Deposit' : 'Withdraw'}
           </ActionButton>
         </section>
-        <section className="card">
+        <section className="card pool">
           <h2>The pool</h2>
-          <Rows
-            items={[
-              ['Your part', dollars(worth)],
-              ['Whole pool', dollars(total)],
-              ['Lent out', percent(used, 1)],
-              ['Ready to withdraw', dollars(market.cash)],
-              ['Reserve for losses', dollars(market.reserve)],
-            ]}
-          />
+          <p className="figure">{dollars(market.cash + market.principal, 0)}</p>
+          <PoolRows market={market} first={account && [['Your part', dollars(worth)]]} />
           <p className="hint">
             Fees reach lenders over 7 days after a borrower pays them. If a loan cannot be covered by
             its shares, the reserve pays first and lenders share the rest of the loss.

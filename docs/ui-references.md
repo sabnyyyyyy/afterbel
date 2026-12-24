@@ -14,11 +14,29 @@
 | Halden | Panel gelap besar berisi angka, progres, tiga angka samping | "You owe" dan jarak ke margin call |
 | Halden | Batang mingguan | Jam bursa tujuh hari ke depan |
 | Halden | Kartu "Next up" berwarna | Hal paling mendesak untuk peminjam |
-| Craftsman | Daftar pilihan dan panel besar | Kalkulator pinjaman |
+| Craftsman | Daftar pilihan dan panel besar | Kalkulator pinjaman, untuk ketiga saham dan XLM |
 | Craftsman | Dua kartu besar lalu empat kecil | Cara kerja margin call |
 | Craftsman | Tiga kartu portofolio | Bukti transaksi testnet |
 
 Ulasan, media sosial, dan form kontak dihapus karena tidak ada isinya yang nyata.
+
+## Perapian desain, 25 Des 2026
+
+Semua halaman dipotret di 1440 dan 390 px, termasuk pinjaman sungguhan di salinan harga simulasi saat sehat, kena margin call, dan bisa dilikuidasi.
+
+| Yang kurang | Sekarang |
+|---|---|
+| Overview tanpa wallet berisi deretan $0 dan tiga tombol yang sama | Panel cara mulai dengan satu tombol, lalu harga, jam bursa, dan pool |
+| Wallet tanpa pinjaman melihat dua kartu kosong | Panel besar menampilkan berapa yang bisa dipinjam dari isi wallet |
+| Peringatan margin call tidak menyebut jumlah | Menyebut dolar yang perlu dibayar atau jaminan yang perlu ditambah. Rumusnya diuji di `web/lib/web.test.ts` |
+| Skala harga menulis "0% lower" saat batasnya sudah lewat | Ada penanda harga sekarang dan tulisan "passed" |
+| Status bursa tidak ada di HP | Satu baris di bawah bar atas |
+| XLM tidak ada di landing dan kartu kepemilikan | Ada di keduanya |
+| Test funds: pilih dari dropdown, lalu tekan | Satu tombol per jenis, dengan saldo |
+| Loans kosong dan halaman 404 polos | Tiga cara pinjaman berakhir; 404 dengan identitas Afterbell |
+| Tanpa jawaban testnet, halaman terus menulis "Reading" | Bilang testnet tidak menjawab dan sedang dicoba lagi |
+
+Hero dan latar 3D tidak diubah. Lebar 320 sampai 1920 px dicek tanpa luapan ke samping, dan kontras teks minimal 4,5:1 (3:1 untuk teks besar), kecuali tombol nonaktif dan teks di atas gambar hero yang tidak ikut diukur.
 
 ## Identitas
 

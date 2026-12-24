@@ -44,9 +44,15 @@ export function CureExample() {
         <b>{Math.round((end - start) / 3600)} hours</b>.
       </p>
       <p className="key">
-        <i /> Market open
-        <i data-tone="call" /> Margin call
-        <i data-tone="end" /> Time runs out
+        <span>
+          <i /> Market open
+        </span>
+        <span>
+          <i data-tone="call" /> Margin call
+        </span>
+        <span>
+          <i data-tone="end" /> Time runs out
+        </span>
       </p>
     </div>
   );

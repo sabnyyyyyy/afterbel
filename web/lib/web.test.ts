@@ -6,6 +6,7 @@ import { amountText, duration, parseAmount } from './format.ts';
 import { cureEnds, marketStatus, newYorkMidnight } from './market-hours.ts';
 import type { Loan } from './chain.ts';
 import { xlm } from './config.ts';
+import { ltvOf, toCure } from './loan-math.ts';
 import { loanName } from './words.ts';
 import { calendarFile, googleUrl, reminderFor } from './reminder.ts';
 import { WalletMismatch, checkSigned } from './signed.ts';
@@ -129,4 +130,17 @@ test('an XLM loan is named apart from a stock loan and its margin call ignores m
   assert.equal(loanName({ id: 4n, asset: 'C' }), 'Loan 4');
   assert.equal(reminderFor(loan, 'https://x', saturday)!.at, saturday + 86_400);
   assert.match(reminderFor(loan, 'https://x', saturday)!.details, /add XLM/);
+});
+
+test('the amounts that end a margin call do so', () => {
+  const loan = {
+    collateral: 600_000_000n, // 60 shares at $73 against $2,900.10
+    health: { debt: 29_001_000_000n, collateral_value: 43_800_000_000n },
+    risk: { cure_ltv: 6_000 },
+  } as Loan;
+  const { usd, add } = toCure(loan);
+  assert.equal(usd, 2_730_000_000n);
+  assert.ok(ltvOf(loan.health.debt - usd, loan.health.collateral_value) <= 6_000);
+  assert.equal(add, 62_200_000n);
+  assert.ok(ltvOf(loan.health.debt, (loan.health.collateral_value * (loan.collateral + add)) / loan.collateral) <= 6_000);
 });

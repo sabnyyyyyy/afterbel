@@ -116,9 +116,9 @@ Of the fee, 80% goes to lenders, 10% to a reserve that absorbs losses first, and
 | Page | Path | What you do there |
 |---|---|---|
 | Landing | `/` | Estimate a loan and see how a margin call plays out over a weekend |
-| Overview | `/app` | See debt, shares, trading hours for the next 7 days, and the most urgent thing to do |
+| Overview | `/app` | See what you owe or could borrow, what you hold, trading hours for the next 7 days, and the most urgent thing to do |
 | Borrow | `/app/borrow` | Open a loan. Shows the fee, due date, and the prices that would cause trouble |
-| Loans | `/app/loans` | Repay, add shares, take shares out, sell to close, or put the deadline in your calendar |
+| Loans | `/app/loans` | See what to repay or add to end a margin call. Repay, add shares, take shares out, sell to close, or put the deadline in your calendar |
 | Trade | `/app/trade` | Buy or sell test shares |
 | Lend | `/app/lend` | Deposit dollars in the pool or withdraw them |
 

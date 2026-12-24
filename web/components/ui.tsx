@@ -3,7 +3,8 @@
 import { CircleAlert, CircleCheck, X } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
 import { marketStatus } from '@/lib/market-hours';
-import { duration, when } from '@/lib/format';
+import type { Market } from '@/lib/chain';
+import { dollars, duration, percent, when } from '@/lib/format';
 import { SIMULATED, txUrl } from '@/lib/config';
 import { useChain, useNow } from './provider';
 
@@ -101,6 +102,37 @@ export function Rows({ items }: { items: [ReactNode, ReactNode][] }) {
   );
 }
 
+/** What the stock lending pool holds. */
+export function PoolRows({ market, first = [] }: { market: Market; first?: [ReactNode, ReactNode][] }) {
+  const total = market.cash + market.principal;
+  const used = total > 0n ? Number((market.principal * 10_000n) / total) : 0;
+  return (
+    <>
+      <div className="meter" aria-hidden>
+        <span style={{ width: `${used / 100}%` }} />
+      </div>
+      <Rows
+        items={[
+          ...first,
+          ['Lent out', `${dollars(market.principal)} (${percent(used, 1)})`],
+          ['Ready to withdraw', dollars(market.cash)],
+          ['Reserve for losses', dollars(market.reserve)],
+        ]}
+      />
+    </>
+  );
+}
+
+/** Shown until the first answer from testnet. */
+export function Reading() {
+  const { offline } = useChain();
+  return (
+    <p className="card loading" role="status">
+      {offline ? 'The Stellar testnet did not answer. Trying again every 20 seconds.' : 'Reading from testnet'}
+    </p>
+  );
+}
+
 /** Says whether the US market is open and when that changes, in the reader's own time. */
 export function MarketStatus() {
   const now = useNow();
@@ -152,6 +184,8 @@ export function ActionButton({
   method,
   onClick,
   quiet,
+  small,
+  name,
 }: {
   children: ReactNode;
   disabled?: boolean;
@@ -159,6 +193,9 @@ export function ActionButton({
   method: string;
   onClick: () => void;
   quiet?: boolean;
+  small?: boolean;
+  /** For screen readers, when the visible text is too short on its own. */
+  name?: string;
 }) {
   const { address, readOnly, busy, connect } = useChain();
   if (!address) {
@@ -171,7 +208,8 @@ export function ActionButton({
   return (
     <button
       type="button"
-      className={quiet ? 'button quiet' : 'button'}
+      className={`button${quiet ? ' quiet' : ''}${small ? ' small' : ''}`}
+      aria-label={name}
       disabled={disabled || readOnly || Boolean(busy)}
       onClick={onClick}
     >

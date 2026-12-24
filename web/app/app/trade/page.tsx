@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useChain } from '@/components/provider';
 import { TestFunds } from '@/components/test-funds';
-import { ActionButton, AmountField, Choice, Rows, priceAge } from '@/components/ui';
+import { ActionButton, AmountField, Choice, Reading, Rows, priceAge } from '@/components/ui';
 import { buy, quoteBuy, quoteSell, sell } from '@/lib/chain';
 import { amountText, dollars, parseAmount, shares } from '@/lib/format';
 import { valueOf } from '@/lib/loan-math';
@@ -34,7 +34,7 @@ export default function Trade() {
     };
   }, [wanted]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!market || !stock) return <p className="card loading">Reading from testnet</p>;
+  if (!market || !stock) return <Reading />;
   const get = quote?.for === wanted ? quote.get : undefined;
   const have = side === 'buy' ? (account?.usd ?? 0n) : (account?.stocks[stock.token] ?? 0n);
   const least = get ? (get * (10_000n - SLIPPAGE)) / 10_000n : 0n;
@@ -49,7 +49,11 @@ export default function Trade() {
     ? `There is no fresh price for ${stock.ticker}. Trading starts again when one arrives.`
     : account && amount > have
       ? `You have ${show(have, buying)}.`
-      : undefined;
+      : amount > 0n && get === 0n
+        ? 'The desk has no price for this amount right now. Change it to ask again.'
+        : undefined;
+  const answer = (v: bigint | undefined) =>
+    amount === 0n || problem ? show(0n, !buying) : v === undefined ? 'Asking the desk' : show(v, !buying);
 
   return (
     <>
@@ -121,9 +125,9 @@ export default function Trade() {
             <Rows
               items={[
                 ['You pay', show(amount, buying)],
-                ['You get about', get === undefined ? '' : show(get, !buying)],
-                ['You get at least', get === undefined ? '' : show(least, !buying)],
-                ['Cost of the spread', dollars(cost)],
+                ['You get about', answer(get)],
+                ['You get at least', answer(get === undefined ? undefined : least)],
+                ['Cost of the spread', get === undefined && amount > 0n && !problem ? 'Asking the desk' : dollars(cost)],
               ]}
             />
             <p className="hint">

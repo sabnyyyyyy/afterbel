@@ -21,7 +21,7 @@ const find = (text: string) => log.find((e) => e.hash && e.step.includes(text));
 const PROOF = [
   {
     title: 'Part of a loan is liquidated',
-    text: 'The price fell from $100 to $73 and nobody acted. Enough shares were sold to make the loan healthy. The borrower kept 38 of 60.',
+    text: 'The price fell from $100 to $73 and nobody acted. Enough shares were sold to make the loan healthy. The borrower kept 38 of the 60.',
     entry: log.find((e) => e.step.startsWith('liquidate') && e.step.includes('21.51')),
   },
   {
@@ -43,8 +43,8 @@ export default function Landing() {
       <main>
         <section className="wrap section" id="estimate">
           <header className="section-head">
-            <h2>What your shares can back</h2>
-            <p>Pick a stock and a number of shares. The limits come from the contract on testnet.</p>
+            <h2>See what you could borrow</h2>
+            <p>Pick a stock, or XLM, and an amount. The limits come from the contracts on testnet.</p>
           </header>
           <Estimator />
         </section>
@@ -121,7 +121,7 @@ export default function Landing() {
             <ol>
               <li>Connect a Stellar wallet set to testnet.</li>
               <li>Get test dollars and test shares. They are free and worth nothing.</li>
-              <li>Open a loan, then repay it or sell shares to close it.</li>
+              <li>Open a loan, then repay it or sell shares to close it. XLM works too, at any hour.</li>
             </ol>
             <Link className="button" href="/app">
               Open the app

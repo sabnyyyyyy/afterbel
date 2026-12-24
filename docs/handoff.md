@@ -1,6 +1,6 @@
 # Handoff
 
-Diperbarui: 24 Desember 2026
+Diperbarui: 25 Desember 2026
 
 **Posisi:** Phase 1 disetujui. Phase 2: semua tombol website lolos di browser dengan wallet pengganti dan harga simulasi. Pinjam dan lunasi dengan harga TSLA asli lolos, lewat skrip dan lewat MetaMask pengguna di website yang live. Uji saat bursa tutup lolos 25 Des 01:20 WIB, untuk saham dan XLM. Video demo sudah dirender, lihat [demo-video.md](demo-video.md). Repo: https://github.com/sabnyyyyyy/afterbel (pengguna yang push). Commit pertama sudah di-push. README baru (gambar dari `node design/screenshots.mjs`) siap di-commit; `npm install`, tes web dan ops, dan build website lolos dari salinan bersih. Website di-hosting pengguna di Vercel: https://www.afterbell.web.id. Pengirim harga jalan di GitHub Actions (`.github/workflows/prices.yml`). [Run pertama](https://github.com/sabnyyyyyy/afterbel/actions/runs/51620764548) dimulai manual 24 Des 2026 dan mengirim ketiga harga saat pengirim di laptop dimatikan, misalnya [TSLA](https://stellar.expert/explorer/testnet/tx/49adef7a3f7fd80b2826d1df0fcdf06587810b9d9967df3c0ce13916a84d8719). Jadwal otomatisnya belum terbukti: pertama kali Senin 28 Des. Keeper masih di laptop. `docs/mvp-proposal.md` dan file skill sengaja hanya ada di laptop (`.git/info/exclude`).
 
@@ -28,8 +28,8 @@ Uji tombol website tanpa wallet: `npm run test:wallet`, langkahnya di bagian ata
 
 ## Berikutnya
 
-1. Senin 28 Des 21:30 WIB: pastikan jadwal GitHub Actions menyala sendiri. Satu pinjaman 7 hari dari uji `open` sengaja dibiarkan melewati libur bursa.
+1. Senin 28 Des 21:30 WIB: pastikan jadwal GitHub Actions menyala sendiri. Pinjaman TSLA 30 hari di kontrak baru ([transaksi](https://stellar.expert/explorer/testnet/tx/61253863b166b1c0633fe86b53703f5970863fc217b7a593fb8a609495135dd3)) sengaja dibiarkan terbuka supaya `?address=` akun uji punya isi.
 2. Laporan akhir Phase 2.
 3. Keputusan pengguna: di mana keeper dijalankan selama penjurian. Sekarang hanya hidup di laptop ini.
 4. Phase 3 selesai: kalender (`web/lib/reminder.ts`), bagian platform, dan pool XLM (`contracts/reflector-guard`, `ops/deploy-xlm.mjs`, `ops/xlm-flow.mjs`). Alamat pool XLM ada di `xlm` dalam `deployments/live.json`.
-5. Phase 4: [pemeriksaan keamanan](security-review.md) selesai 25 Des, kedua pool sudah diganti di testnet. Sisanya: rapikan desain, uji dari salinan bersih, bahan submit. Ulangi `node ops/live-flow.mjs open` di kontrak baru mulai Senin 28 Des 21:30 WIB.
+5. Phase 4: [pemeriksaan keamanan](security-review.md) selesai 25 Des, kedua pool sudah diganti di testnet. Desain dirapikan 25 Des, daftarnya di [ui-references.md](ui-references.md). Sisanya: uji dari salinan bersih, bahan submit. Ulangi `node ops/live-flow.mjs open` di kontrak baru mulai Senin 28 Des 21:30 WIB.
