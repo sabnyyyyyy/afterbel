@@ -1,5 +1,6 @@
 // Runs the website's own transaction code against the XLM pool, with Reflector's live price.
-// Works at any hour. Uses a throwaway account and writes docs/evidence/xlm-flow.json.
+// Works at any hour. Uses a throwaway account and writes docs/evidence/xlm-flow.json,
+// or xlm-flow-closed.json when the stock market is closed.
 
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -82,5 +83,6 @@ const evidence = {
   log,
 };
 mkdirSync('docs/evidence', { recursive: true });
-writeFileSync('docs/evidence/xlm-flow.json', `${JSON.stringify(evidence, null, 2)}\n`);
+const name = market.stocks[0].quote.market_open ? 'xlm-flow' : 'xlm-flow-closed';
+writeFileSync(`docs/evidence/${name}.json`, `${JSON.stringify(evidence, null, 2)}\n`);
 console.log('PASS');

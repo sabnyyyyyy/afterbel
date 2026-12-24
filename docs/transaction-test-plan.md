@@ -212,6 +212,40 @@ Lewat tombol website, wallet pengganti, 24 Des 2026:
 | Tambah 100 XLM | [24112c8599…](https://stellar.expert/explorer/testnet/tx/24112c8599e35adcd2fe7fde326a3be7cde9986658bd80eaf90860a15f50f5ec) |
 | Lunasi, XLM kembali | [477055cfc9…](https://stellar.expert/explorer/testnet/tx/477055cfc98a3cf962bb2ebc3139083389518efce417f09c0884dcbd0b4ac761) |
 
+## Saat bursa tutup, harga asli
+
+25 Des 2026, 01:20 WIB, setelah penutupan awal menjelang Natal. Harga penutupan dikirim oleh GitHub Actions saat laptop tertutup.
+
+Pinjaman saham, `node ops/live-flow.mjs closed`:
+
+| Langkah | Bukti |
+|---|---|
+| TSLA 393.52 from 2026-12-24T18:00:00.000Z, market closed | Dibaca dari kontrak |
+| refused: borrowing above the lower closed-market limit | Ditolak saat simulasi, kode 9 |
+| borrow 109.14 against 1 share | [854862862e…](https://stellar.expert/explorer/testnet/tx/854862862e41598d789eaf7f4e5c7fd9ade2bca055fc820b25b0a6eb7f93c92a) |
+| refused: margin call while the market is closed | Ditolak saat simulasi, kode 8 |
+| refused: liquidation while the market is closed | Ditolak saat simulasi, kode 8 |
+| repay in full while the market is closed | [3bfd6b2479…](https://stellar.expert/explorer/testnet/tx/3bfd6b24796bfd417c94c8234ebf88b61fbf83b0d62be517402245d4b5066596) |
+
+Pinjaman XLM pada jam yang sama, `node ops/xlm-flow.mjs`:
+
+| Langkah | Bukti |
+|---|---|
+| XLM at 0.1190967 dollars from Reflector, 2026-12-24T18:20:00.000Z | Dibaca dari kontrak |
+| US stock market closed, XLM market open | Dibaca dari kontrak |
+| refused: borrowing above the limit | Ditolak saat simulasi, kode 9 |
+| borrow 82.33 against 2000 XLM | [ba27e27394…](https://stellar.expert/explorer/testnet/tx/ba27e27394428c6a4da0f4668951f81634ba6265941eba79571c215f09c87a4a) |
+| refused: margin call on a healthy loan | Ditolak saat simulasi, kode 15 |
+| add 500 XLM | [389a6a149e…](https://stellar.expert/explorer/testnet/tx/389a6a149ebee7016f2f985dc0346646af7774bfc3cfbdcc3c70a46fc348bcee) |
+| take 200 XLM out | [909e10b8dd…](https://stellar.expert/explorer/testnet/tx/909e10b8dd285199828b7b4f8a10ad430529a024db07093f632423fd9625f94a) |
+| repay 20 | [1d55d83c45…](https://stellar.expert/explorer/testnet/tx/1d55d83c45faa96ad908bf4eb6c5964c140f648f653bd23b89922e8ce0edb17a) |
+| repay the rest | [56221db066…](https://stellar.expert/explorer/testnet/tx/56221db066f6f7ce539778981fe9758e4be2e36404d319ee367f6b68ac6457a4) |
+| all 2300 XLM back; network fees so far 0.15 XLM | Dibaca dari kontrak |
+| borrow 50 against 2000 XLM | [b8e6d2a79f…](https://stellar.expert/explorer/testnet/tx/b8e6d2a79f5d640fcfec106fdb8549d15f63df74f3e378011221de330d60e2be) |
+| sell just enough XLM to close | [4bdfdbacad…](https://stellar.expert/explorer/testnet/tx/4bdfdbacade3c9363c644e5ca1ccc35962ed6e49af8184ea2938aa42e21e0a47) |
+| platform share claimed: 0.01 | [91d93d33f6…](https://stellar.expert/explorer/testnet/tx/91d93d33f629768a4573e7e8fcfad64d7dd00572cd48ce0b0b2c86e76debe97c) |
+| pool balance equals cash, reserve and platform share: 100000.11 | Dibaca dari kontrak |
+
 ## Belum diuji
 
 | Uji | Alasan |
@@ -222,5 +256,4 @@ Lewat tombol website, wallet pengganti, 24 Des 2026:
 | XLM dengan wallet sungguhan | Belum dicoba |
 | Pengingat margin call di browser | Baru unit test |
 | Bitget | Tidak terdeteksi di Edge pengguna; dokumentasi dukungan testnet-nya tidak ditemukan |
-| Aturan saat bursa tutup dengan harga asli | `ops/live-flow.mjs closed` menunggu bursa tutup 25 Des 01:00 WIB |
 | Margin call asli yang melewati malam atau akhir pekan | Butuh waktu nyata; logikanya diuji di unit test |

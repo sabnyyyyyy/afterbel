@@ -202,6 +202,8 @@ The contracts are written in Rust with `soroban-sdk` 28 and OpenZeppelin's Stell
 | A loan at a real TSLA price from a MetaMask wallet: 2 test shares in, 250 test dollars out, repaid 85 seconds later (on the previous loan contract, before the platform share) | [Borrow](https://stellar.expert/explorer/testnet/tx/e83c3ce28c7386d4c3e67c41742d825e12a567f0b3cde6979a13ff74620d5c35), [repay](https://stellar.expert/explorer/testnet/tx/84891eb930f15e4c83f336768e0611da486ad45eacad6610ef74eee778a93b33) |
 | The full loan test at a real TSLA price, from a script | [Borrow](https://stellar.expert/explorer/testnet/tx/49c1c085dae36448e694074c9503272a2c88918defe61d5ab656fec0ad9250e4), [repay](https://stellar.expert/explorer/testnet/tx/344661dfeb324de56cd98e306c113acf3c1df79b75c8858a20b55d461ae91c46) |
 | Afterbell's 10% of that loan's fee, sent to its treasury address | [Claim](https://stellar.expert/explorer/testnet/tx/222ec0c4534629f2172c63806613f60fb692b5b4208b6187075d17298fd476e8) |
+| With the market closed for Christmas: a new stock loan at the lower limit, and its repayment. A margin call and a liquidation were refused | [Borrow](https://stellar.expert/explorer/testnet/tx/854862862e41598d789eaf7f4e5c7fd9ade2bca055fc820b25b0a6eb7f93c92a), [repay](https://stellar.expert/explorer/testnet/tx/3bfd6b24796bfd417c94c8234ebf88b61fbf83b0d62be517402245d4b5066596) |
+| An XLM loan during the same closure | [Borrow](https://stellar.expert/explorer/testnet/tx/ba27e27394428c6a4da0f4668951f81634ba6265941eba79571c215f09c87a4a) |
 | A loan against 2,000 XLM at Reflector's live price, repaid in full, and one closed by selling just enough XLM | [Borrow](https://stellar.expert/explorer/testnet/tx/98742c88708472fddc9fe775f1c406bee142c70b304fb23ccb86ed6bb54f72f4), [repay](https://stellar.expert/explorer/testnet/tx/20a705fe275c9e7f4045dd5524c4d46104593044305f09590a25e1d8a3f62a8d), [sell to close](https://stellar.expert/explorer/testnet/tx/a0cf2f6f3f8ef469e5eba0b66c758f920a47ebc4781d1b6cce861ec805da0e73) |
 | First transactions from a real MetaMask wallet | [Test dollars](https://stellar.expert/explorer/testnet/tx/457802f1a92267769a6753ad69b71daf0907d004c6a630b69a871e36f3983b2e), [TSLA test shares](https://stellar.expert/explorer/testnet/tx/caacc615963982035c99ffa9d2092bed17f2dd80e330211777c209f0ce33cc8b) |
 | Margin call, then a fix with more shares (simulated prices) | [Call](https://stellar.expert/explorer/testnet/tx/d636fabe4e36ed155488110af4d638b88f4158a351ddf407ea84ad69392e7f23), [fix](https://stellar.expert/explorer/testnet/tx/80a7eca7beeda1ad4e97cc4369eabd65fd78a673cd0241ff76308f6a8972f679) |
@@ -227,7 +229,7 @@ Known limits:
 - One publisher and one admin key are only acceptable on testnet. A wrong price from the publisher could hurt users.
 - Loan limits and fees are our assumptions. They are not calibrated on price history.
 - If a stock falls faster than loans can be reduced, the reserve pays first and lenders share the rest of the loss.
-- The price publisher and the keeper run on our own computer. XLM loans do not need the publisher.
+- Stock prices are published by a [GitHub workflow](.github/workflows/prices.yml) while the market is open, and GitHub may start it late. The keeper, which starts margin calls and liquidations, still runs on our own computer. XLM loans do not need the publisher.
 - The XLM pool is funded by us and takes no deposits yet. Margin calls and liquidations have not been run on it; its loan contract is the same code that was tested with simulated prices.
 
 ## Run it

@@ -9,7 +9,7 @@
 | Lunasi, tambah jaminan | Wajib | 1 | Testnet |
 | Tarik jaminan berlebih | Wajib | 1 | Testnet |
 | Beli dan jual saham uji | Wajib | 1 | Testnet, harga simulasi |
-| Margin call yang berhenti saat bursa tutup | Pembeda | 1 | Margin call: testnet. Berhenti saat tutup: unit test |
+| Margin call yang berhenti saat bursa tutup | Pembeda | 1 | Margin call: testnet. Ditolak saat bursa tutup: testnet dengan harga asli, 25 Des. Hitungan waktu yang berhenti: unit test |
 | Likuidasi sebagian, sisa kembali | Pembeda | 1 | Testnet, harga simulasi |
 | Lompatan harga ditahan sampai dikonfirmasi | Pembeda | 1 | Testnet, harga simulasi |
 | Jual secukupnya untuk melunasi | Pembeda | 1 | Testnet, harga simulasi |

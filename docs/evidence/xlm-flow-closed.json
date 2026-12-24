@@ -1,0 +1,61 @@
+{
+  "network": "testnet",
+  "prices": "Reflector",
+  "finished": "2026-12-24T18:21:41.000Z",
+  "loanBook": "CB4NOBR3FHRZ35WWBPFCKUKVCIBC6GUD2WHBTTTRZJLMFJ76J2SQGCMM",
+  "borrower": "GCHKJASVY2O2ATSF6BSS6TFHDQCYRNQXV7KLKE6XXGV3STZ7TLYTM22B",
+  "log": [
+    {
+      "step": "XLM at 0.1190967 dollars from Reflector, 2026-12-24T18:20:00.000Z"
+    },
+    {
+      "step": "US stock market closed, XLM market open"
+    },
+    {
+      "step": "refused: borrowing above the limit",
+      "contractError": 9
+    },
+    {
+      "step": "borrow 82.33 against 2000 XLM",
+      "hash": "ba27e27394428c6a4da0f4668951f81634ba6265941eba79571c215f09c87a4a"
+    },
+    {
+      "step": "refused: margin call on a healthy loan",
+      "contractError": 15
+    },
+    {
+      "step": "add 500 XLM",
+      "hash": "389a6a149ebee7016f2f985dc0346646af7774bfc3cfbdcc3c70a46fc348bcee"
+    },
+    {
+      "step": "take 200 XLM out",
+      "hash": "909e10b8dd285199828b7b4f8a10ad430529a024db07093f632423fd9625f94a"
+    },
+    {
+      "step": "repay 20",
+      "hash": "1d55d83c45faa96ad908bf4eb6c5964c140f648f653bd23b89922e8ce0edb17a"
+    },
+    {
+      "step": "repay the rest",
+      "hash": "56221db066f6f7ce539778981fe9758e4be2e36404d319ee367f6b68ac6457a4"
+    },
+    {
+      "step": "all 2300 XLM back; network fees so far 0.15 XLM"
+    },
+    {
+      "step": "borrow 50 against 2000 XLM",
+      "hash": "b8e6d2a79f5d640fcfec106fdb8549d15f63df74f3e378011221de330d60e2be"
+    },
+    {
+      "step": "sell just enough XLM to close",
+      "hash": "4bdfdbacade3c9363c644e5ca1ccc35962ed6e49af8184ea2938aa42e21e0a47"
+    },
+    {
+      "step": "platform share claimed: 0.01",
+      "hash": "91d93d33f629768a4573e7e8fcfad64d7dd00572cd48ce0b0b2c86e76debe97c"
+    },
+    {
+      "step": "pool balance equals cash, reserve and platform share: 100000.11"
+    }
+  ]
+}

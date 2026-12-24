@@ -1,0 +1,37 @@
+{
+  "network": "testnet",
+  "prices": "Yahoo Finance quotes, one publisher",
+  "loanBook": "CDRKFA63SM6LKOTCVESU32ICLOXYB3YSCOSC4YZN22KOK6V726OBLN4J",
+  "borrower": "GCQQNY54FWPL222OFNNAYLNPVP4K3HWERMU6BRKWW6DOP5PEGU2NWKEL",
+  "log": [
+    {
+      "step": "TSLA 393.52 from 2026-12-24T18:00:00.000Z, market closed",
+      "at": "2026-12-24T18:20:20.000Z"
+    },
+    {
+      "step": "refused: borrowing above the lower closed-market limit",
+      "at": "2026-12-24T18:20:20.000Z",
+      "contractError": 9
+    },
+    {
+      "step": "borrow 109.14 against 1 share",
+      "at": "2026-12-24T18:20:25.000Z",
+      "hash": "854862862e41598d789eaf7f4e5c7fd9ade2bca055fc820b25b0a6eb7f93c92a"
+    },
+    {
+      "step": "refused: margin call while the market is closed",
+      "at": "2026-12-24T18:20:27.000Z",
+      "contractError": 8
+    },
+    {
+      "step": "refused: liquidation while the market is closed",
+      "at": "2026-12-24T18:20:28.000Z",
+      "contractError": 8
+    },
+    {
+      "step": "repay in full while the market is closed",
+      "at": "2026-12-24T18:20:35.000Z",
+      "hash": "3bfd6b24796bfd417c94c8234ebf88b61fbf83b0d62be517402245d4b5066596"
+    }
+  ]
+}
