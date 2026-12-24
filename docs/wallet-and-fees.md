@@ -72,6 +72,44 @@ stellar contract invoke --id CDRKFA63SM6LKOTCVESU32ICLOXYB3YSCOSC4YZN22KOK6V726O
 
 Pool XLM adalah kontrak terpisah dengan fee dan wallet penerimanya sendiri. Pakai perintah yang sama dengan `--id CB4NOBR3FHRZ35WWBPFCKUKVCIBC6GUD2WHBTTTRZJLMFJ76J2SQGCMM`. Kalau wallet penerima diganti, ganti di kedua kontrak.
 
+## Harga otomatis di GitHub Actions
+
+[prices.yml](../.github/workflows/prices.yml) mengirim harga saham selama bursa buka, jadi laptop tidak harus menyala. Workflow itu butuh satu kunci: `stockloan-publisher`. Kunci ini hanya bisa mengirim harga dan jam bursa, tidak bisa mengambil dana. Tetapi harga palsu bisa merugikan peminjam, jadi tetap rahasia.
+
+1. Masuk ke GitHub CLI, sekali saja:
+
+```powershell
+gh auth login
+```
+
+2. Kirim kuncinya langsung ke GitHub Secrets. Kuncinya tidak muncul di layar:
+
+```powershell
+stellar keys secret stockloan-publisher | gh secret set KEY_STOCKLOAN_PUBLISHER --repo sabnyyyyyy/afterbel
+```
+
+3. Setelah berkas workflow ada di GitHub, coba jalankan:
+
+```powershell
+gh workflow run prices.yml --repo sabnyyyyyy/afterbel
+```
+
+4. Lihat hasilnya:
+
+```powershell
+gh run list --workflow prices.yml --repo sabnyyyyyy/afterbel
+```
+
+Yang normal: beberapa run berstatus *cancelled*. Hanya satu yang jalan, satu menunggu giliran, dan sisanya dibatalkan. Status merah berarti harga gagal terkirim tiga putaran berturut-turut.
+
+GitHub bisa menunda atau melewatkan jadwal, dan mematikan jadwal setelah 60 hari tanpa aktivitas di repo ([docs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)). Cadangan di laptop, yang hanya mengirim kalau tidak ada harga baru selama 8 menit:
+
+```powershell
+npm run prices -- --watch --backup
+```
+
+Kalau kuncinya bocor: buat kunci baru, daftarkan alamatnya dengan `set_publisher` di `price-guard`, lalu ganti isi secret-nya.
+
 ## Kontrak lama
 
 Kontrak sebelum 24 Des 2026 22:19 WIB tidak punya bagian platform. Fee dari pinjaman yang masih terbuka di sana dibagi 80% lender dan 20% cadangan.

@@ -26,7 +26,7 @@ export function cli(args) {
 
 /** A key from the CLI keystore, or from the environment in CI. */
 export function key(name) {
-  const env = process.env[`KEY_${name.replaceAll('-', '_').toUpperCase()}`];
+  const env = process.env[`KEY_${name.replaceAll('-', '_').toUpperCase()}`]?.trim();
   return Keypair.fromSecret(env ?? cli(['keys', 'secret', name]));
 }
 

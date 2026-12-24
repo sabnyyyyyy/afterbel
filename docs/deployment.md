@@ -45,4 +45,4 @@ Alamatnya di [deployments/stress.json](../deployments/stress.json). Masa perbaik
 
 Keeper di salinan `live` memegang 250.000 tUSD untuk likuidasi dan menjual saham yang diterimanya lewat `stock-desk`.
 
-Publisher harus jalan selama bursa buka. Jika tidak ada harga dalam 30 menit terakhir sebelum penutupan, pinjaman baru berhenti sampai bursa buka lagi. Kalender berisi sesi sampai 31 Maret 2027 dan harus diperpanjang sesudahnya.
+Publisher harus jalan selama bursa buka: lewat GitHub Actions ([langkah](wallet-and-fees.md)), dengan laptop sebagai cadangan. Jika tidak ada harga dalam 30 menit terakhir sebelum penutupan, pinjaman baru berhenti sampai bursa buka lagi. Kalender berisi sesi sampai 31 Maret 2027 dan harus diperpanjang sesudahnya.

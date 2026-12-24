@@ -255,7 +255,7 @@ CARGO_TARGET_DIR=target-wasm stellar contract build --optimize
 |---|---|
 | `npm run deploy:live` | Deploys a new copy. Creates and funds testnet keys in the Stellar CLI keystore |
 | `node ops/deploy.mjs live --replace-book` | Deploys only a new loan contract and keeps prices, tokens and the desk |
-| `npm run prices -- --watch` | Publishes stock prices every five minutes |
+| `npm run prices -- --watch` | Publishes stock prices every five minutes. [A GitHub workflow](.github/workflows/prices.yml) can do this while the market is open |
 | `npm run keeper -- --watch` | Starts margin calls and liquidates when allowed |
 | `npm run deploy:stress`, `npm run stress` | Deploys the simulated-price copy and runs every loan ending on it |
 | `node ops/deploy-xlm.mjs`, `node ops/xlm-flow.mjs` | Deploys the XLM pool, and tests its loans with the live price |

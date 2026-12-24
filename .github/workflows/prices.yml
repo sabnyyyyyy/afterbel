@@ -1,0 +1,45 @@
+# Publishes stock prices to the testnet contract while the US market is open.
+#
+# Needs one repository secret, KEY_STOCKLOAN_PUBLISHER: the testnet key that may publish prices.
+# It can do nothing else. How to add it: docs/wallet-and-fees.md
+name: Stock prices
+
+on:
+  schedule:
+    # Several starts, because GitHub may delay or drop one, and a job may last at most 6 hours
+    # while a trading day has 6.5. Only one runs at a time; the next one waits and takes over.
+    # Times are UTC and cover New York's summer and winter hours.
+    - cron: '7 13,14,16,18,19 * * 1-5'
+  workflow_dispatch:
+
+concurrency:
+  group: stock-prices
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    # Forks have no key, so there is nothing for them to do.
+    if: github.repository == 'sabnyyyyyy/afterbel'
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      # No install scripts, so no package runs code of its own before the key is in use.
+      - run: npm ci --ignore-scripts --workspaces=false
+      - name: Publish until the market closes
+        env:
+          KEY_STOCKLOAN_PUBLISHER: ${{ secrets.KEY_STOCKLOAN_PUBLISHER }}
+        run: |
+          if [ -z "$KEY_STOCKLOAN_PUBLISHER" ]; then
+            echo "::error::Add the repository secret KEY_STOCKLOAN_PUBLISHER first."
+            exit 1
+          fi
+          node ops/publish-prices.mjs --session
