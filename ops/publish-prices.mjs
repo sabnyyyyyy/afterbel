@@ -9,20 +9,16 @@
 // Source: Yahoo Finance chart data. It is unofficial and has a single publisher, which is
 // acceptable for a testnet demo and not for real money.
 
-import { upcoming } from './calendar.mjs';
+import { appendFileSync } from 'node:fs';
+import { shift, upcoming } from './calendar.mjs';
 import { connect, key, load, now, read, send, sleep, usd } from './lib.mjs';
 
 const EVERY = 300;
 const SESSIONS_AHEAD = 10;
 const LEDGER_LAG = 12;
 const BACKUP_AFTER = 480;
-/** `--session` waits for an opening bell this close, and gives up when it is further away. */
-const WAIT_FOR_OPEN = 2.5 * 3600;
-/** Long enough after the bell for the closing price to arrive. */
-const AFTER_CLOSE = 600;
-/** GitHub ends a job after 6 hours. Stopping earlier lets the next one take over cleanly. */
-const LONGEST = 5.6 * 3600;
-const MAX_FAILED_ROUNDS = 3;
+/** An hour without any price. A shorter outage of the source should not end the day. */
+const MAX_FAILED_ROUNDS = 12;
 
 const flag = (name) => process.argv.includes(name);
 
@@ -76,22 +72,21 @@ async function publishAll(guard, stocks) {
 }
 
 /** When to stop: never with `--watch`, soon after the closing bell with `--session`, else at once. */
-function stopTime() {
-  if (flag('--watch')) return Infinity;
-  if (!flag('--session')) return 0;
-  const [next] = upcoming(now(), 1);
-  if (!next || next.open - now() > WAIT_FOR_OPEN) {
+function plan() {
+  if (flag('--watch')) return { stop: Infinity };
+  if (!flag('--session')) return { stop: 0 };
+  const turn = shift(now());
+  if (!turn) {
     console.log('No session is running or about to start.');
-    return 0;
+    return { stop: 0 };
   }
-  const stop = Math.min(next.close + AFTER_CLOSE, now() + LONGEST);
-  console.log('Running until', new Date(stop * 1000).toISOString());
-  return stop;
+  console.log('Running until', new Date(turn.stop * 1000).toISOString());
+  return turn;
 }
 
 const { contracts, stocks } = load('live');
 const guard = await connect(contracts.priceGuard, key('stockloan-publisher'));
-const stop = stopTime();
+const { stop, again } = plan();
 let failedRounds = 0;
 for (;;) {
   try {
@@ -108,3 +103,5 @@ for (;;) {
   if (now() + pause > stop) break;
   await sleep(pause);
 }
+// Tells the workflow to start the next run, because the market is still open.
+if (again && process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, 'again=true\n');

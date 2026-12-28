@@ -38,3 +38,18 @@ export function upcoming(time, count) {
   }
   return out;
 }
+
+/** A scheduled run waits for an opening bell this close. Early, because GitHub starts late. */
+const WAIT_FOR_OPEN = 5.5 * HOUR;
+/** Long enough after the bell for the closing price to arrive. */
+const AFTER_CLOSE = 600;
+/** GitHub ends a job after 6 hours. */
+const LONGEST = 5.6 * HOUR;
+
+/** How long a run started at `time` publishes, and whether another must take over before the close. */
+export function shift(time) {
+  const [next] = upcoming(time, 1);
+  if (!next || next.open - time > WAIT_FOR_OPEN) return undefined;
+  const limit = time + LONGEST;
+  return { stop: Math.min(next.close + AFTER_CLOSE, limit), again: limit < next.close };
+}

@@ -231,7 +231,7 @@ Known limits:
 - Loan limits and fees are our assumptions. They are not calibrated on price history.
 - If a stock falls faster than loans can be reduced, the reserve pays first and lenders share the rest of the loss.
 - One key sets all stock prices, and its thief could fake them. Real money would need several independent sources. This and other open risks are in the [security review](docs/security-review.md), which was not an independent audit.
-- Stock prices are published by a [GitHub workflow](.github/workflows/prices.yml) while the market is open, and GitHub may start it late. The keeper, which starts margin calls and liquidations, is a [second workflow](.github/workflows/keeper.yml) that looks at every loan about every 15 minutes. It can be late too, and anyone else can make the same calls. XLM loans do not need the publisher.
+- Stock prices are published by a [GitHub workflow](.github/workflows/prices.yml) while the market is open, and GitHub may start it late. The keeper, which starts margin calls and liquidations, is a [second workflow](.github/workflows/keeper.yml). We ask GitHub to start it every 15 minutes, but from 25 to 28 December it ran about every 4 to 5 hours, and once 7.5 hours passed. Anyone else can make the same calls at any time. XLM loans do not need the publisher.
 - The XLM pool is funded by us and takes no deposits yet. Margin calls and liquidations have not been run on it; its loan contract is the same code that was tested with simulated prices.
 
 ## How to run

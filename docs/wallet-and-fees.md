@@ -74,7 +74,7 @@ Pool XLM adalah kontrak terpisah dengan fee dan wallet penerimanya sendiri. Paka
 
 ## Keeper otomatis di GitHub Actions
 
-[keeper.yml](../.github/workflows/keeper.yml) memeriksa semua pinjaman sekali tiap sekitar 15 menit, siang dan malam, karena XLM tidak pernah tutup. Workflow itu butuh kunci `stockloan-keeper`. Kunci ini tidak punya hak khusus di kontrak. Pencurinya hanya bisa mengambil isi walletnya: dolar uji dan XLM testnet.
+[keeper.yml](../.github/workflows/keeper.yml) memeriksa semua pinjaman sekali tiap kali jalan, siang dan malam, karena XLM tidak pernah tutup. Jadwalnya tiap 15 menit, tetapi GitHub melewatkan sebagian besar: 25–28 Des nyatanya sekitar tiap 4–5 jam. Workflow itu butuh kunci `stockloan-keeper`. Kunci ini tidak punya hak khusus di kontrak. Pencurinya hanya bisa mengambil isi walletnya: dolar uji dan XLM testnet.
 
 1. Kirim kuncinya ke GitHub Secrets. Kuncinya tidak muncul di layar:
 
@@ -124,7 +124,9 @@ gh workflow run prices.yml --repo sabnyyyyyy/afterbel
 gh run list --workflow prices.yml --repo sabnyyyyyy/afterbel
 ```
 
-Yang normal: beberapa run berstatus *cancelled*. Hanya satu yang jalan, satu menunggu giliran, dan sisanya dibatalkan. Status merah berarti harga gagal terkirim tiga putaran berturut-turut.
+GitHub sering memulai jadwal berjam-jam terlambat. Karena itu run yang mulai sampai 5,5 jam sebelum bursa buka akan menunggu, dan run yang habis waktunya sebelum bursa tutup menyalakan penggantinya. Kalau harga tetap belum muncul setelah bursa buka, jalankan perintah nomor 3.
+
+Yang normal: beberapa run berstatus *cancelled*. Hanya satu yang jalan, satu menunggu giliran, dan sisanya dibatalkan. Status merah berarti tidak ada harga yang terkirim selama satu jam.
 
 GitHub bisa menunda atau melewatkan jadwal, dan mematikan jadwal setelah 60 hari tanpa aktivitas di repo ([docs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)). Cadangan di laptop, yang hanya mengirim kalau tidak ada harga baru selama 8 menit:
 

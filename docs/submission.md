@@ -112,7 +112,7 @@ Kalau ditanya **"bedanya dengan swap?"**: swap menjual asetnya. Di sini aset han
 ## Risiko yang masih ada saat submit
 
 - Satu kunci menentukan harga saham, dan satu kunci admin mengatur batas pinjaman baru. Hanya layak untuk testnet.
-- Keeper berjalan lewat jadwal GitHub Actions sekitar tiap 15 menit dan bisa terlambat. Siapa pun juga bisa memanggil margin call.
-- Jadwal otomatis harga saham di GitHub baru bisa dibuktikan Senin 28 Des 21:30 WIB.
+- Keeper berjalan lewat jadwal GitHub Actions. Diminta tiap 15 menit, nyatanya sekitar tiap 4–5 jam. Siapa pun juga bisa memanggil margin call.
+- Jadwal otomatis harga saham di GitHub sering terlambat. Workflow-nya diperbaiki 28 Des, dan hasilnya belum terbukti pada hari bursa penuh.
 - Pinjaman saham di kontrak terbaru belum dicoba dengan MetaMask.
 - Nama Afterbell belum dicek mereknya.

@@ -6,10 +6,14 @@ name: Stock prices
 
 on:
   schedule:
-    # Several starts, because GitHub may delay or drop one, and a job may last at most 6 hours
-    # while a trading day has 6.5. Only one runs at a time; the next one waits and takes over.
+    # Many starts, because GitHub drops most of them and starts the rest hours late. The first one
+    # within 5.5 hours of the opening bell waits for it. Only one runs at a time.
     # Times are UTC and cover New York's summer and winter hours.
-    - cron: '7 13,14,16,18,19 * * 1-5'
+    - cron: '7,22,37,52 8-20 * * 1-5'
+  # One more chance to start each time the keeper has run.
+  workflow_run:
+    workflows: [Keeper]
+    types: [completed]
   workflow_dispatch:
 
 concurrency:
@@ -25,6 +29,8 @@ jobs:
     if: github.repository == 'sabnyyyyyy/afterbel'
     runs-on: ubuntu-latest
     timeout-minutes: 355
+    outputs:
+      again: ${{ steps.publish.outputs.again }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -35,6 +41,7 @@ jobs:
       # No install scripts, so no package runs code of its own before the key is in use.
       - run: npm ci --ignore-scripts --workspaces=false
       - name: Publish until the market closes
+        id: publish
         env:
           KEY_STOCKLOAN_PUBLISHER: ${{ secrets.KEY_STOCKLOAN_PUBLISHER }}
         run: |
@@ -43,3 +50,17 @@ jobs:
             exit 1
           fi
           node ops/publish-prices.mjs --session
+
+  # A job may last 6 hours and a trading day has 6.5, so a run that ends early starts the next one.
+  # In a job of its own, which has no key and runs none of our packages.
+  hand-over:
+    needs: publish
+    if: needs.publish.outputs.again == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run prices.yml --repo "$GITHUB_REPOSITORY"
