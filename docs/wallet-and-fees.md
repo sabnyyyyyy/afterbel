@@ -72,6 +72,34 @@ stellar contract invoke --id CCQNE7WWPJOELFD4IO2YUOGH5AQKUCGAWU77F7MVLD4RVKYKACM
 
 Pool XLM adalah kontrak terpisah dengan fee dan wallet penerimanya sendiri. Pakai perintah yang sama dengan `--id CBGZJLKL5BXH7UIOA7WQXNJ4XG5JGOPO2V4N6KXLMUCQPK3YMWXSJ756`. Kalau wallet penerima diganti, ganti di kedua kontrak.
 
+## Jam otomatis di GitHub Actions
+
+Jadwal GitHub sering terlambat berjam-jam. [hourly.yml](../.github/workflows/hourly.yml) menyalakan keeper dan harga saham tiap jam, lalu menyalakan dirinya lagi, jadi cukup dimulai sekali. Selama menunggu ia tidak memakai mesin GitHub ([wait timer](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)). Workflow ini tidak memegang kunci.
+
+1. Buat jedanya, sekali saja:
+
+```powershell
+gh api -X PUT repos/sabnyyyyyy/afterbel/environments/hourly -F wait_timer=60
+```
+
+2. Setelah berkas workflow ada di GitHub, mulai:
+
+```powershell
+gh workflow run hourly.yml --repo sabnyyyyyy/afterbel
+```
+
+3. Lihat hasilnya:
+
+```powershell
+gh run list --workflow hourly.yml --repo sabnyyyyyy/afterbel
+```
+
+Yang normal: satu run berstatus *waiting*. Kalau rantainya putus, jadwal enam jam sekali memulainya lagi. Untuk menghentikannya:
+
+```powershell
+gh workflow disable hourly.yml --repo sabnyyyyyy/afterbel
+```
+
 ## Keeper otomatis di GitHub Actions
 
 [keeper.yml](../.github/workflows/keeper.yml) memeriksa semua pinjaman sekali tiap kali jalan, siang dan malam, karena XLM tidak pernah tutup. Jadwalnya tiap 15 menit, tetapi GitHub melewatkan sebagian besar: 25–28 Des nyatanya sekitar tiap 4–7 jam, paling lama 10,6 jam. Workflow itu butuh kunci `stockloan-keeper`. Kunci ini tidak punya hak khusus di kontrak. Pencurinya hanya bisa mengambil isi walletnya: dolar uji dan XLM testnet.

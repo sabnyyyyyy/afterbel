@@ -1,0 +1,56 @@
+# Starts the keeper and the stock prices every hour, then starts itself again.
+#
+# GitHub starts scheduled workflows hours late. This one waits in the environment `hourly`, whose
+# wait timer of 60 minutes uses no runner. It has no key. Setup: docs/wallet-and-fees.md
+name: Hourly
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Only repairs the chain if it ever breaks.
+    - cron: '41 */6 * * *'
+
+concurrency:
+  group: hourly
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  begin:
+    if: github.repository == 'sabnyyyyyy/afterbel'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      at: ${{ steps.clock.outputs.at }}
+    steps:
+      - id: clock
+        run: echo "at=$(date +%s)" >> "$GITHUB_OUTPUT"
+
+  ring:
+    needs: begin
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: hourly
+      deployment: false
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BEGAN: ${{ needs.begin.outputs.at }}
+    steps:
+      - name: Start the others, then the next hour
+        run: |
+          # Without the wait timer this would start itself again and again without a pause.
+          if [ $(( $(date +%s) - BEGAN )) -lt 1200 ]; then
+            echo "::error::The environment 'hourly' has no wait timer. Set it to 60 minutes."
+            exit 1
+          fi
+          gh workflow run keeper.yml || echo "::warning::The keeper was not started."
+          gh workflow run prices.yml || echo "::warning::The stock prices were not started."
+          # If another run of this workflow is alive, that one carries on. Never two chains.
+          others=$(gh run list --workflow hourly.yml --limit 20 --json databaseId,status \
+            --jq "[.[] | select(.status != \"completed\" and .databaseId != $GITHUB_RUN_ID)] | length")
+          if [ "$others" = 0 ]; then gh workflow run hourly.yml; fi
