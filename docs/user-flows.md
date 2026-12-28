@@ -1,6 +1,22 @@
 # Alur pengguna
 
-Layar: `/` landing, `/app` ringkasan, `/app/borrow` pinjam, `/app/loans` kelola pinjaman, `/app/trade` jual beli, `/app/lend` pool. Tambahkan `?address=G…` untuk melihat akun mana pun tanpa wallet.
+Layar: `/` landing, `/app/try` coba tanpa wallet, `/app` ringkasan, `/app/borrow` pinjam, `/app/loans` kelola pinjaman, `/app/trade` jual beli, `/app/lend` pool. Tambahkan `?address=G…` untuk melihat akun mana pun tanpa wallet.
+
+## Mencoba tanpa wallet
+
+```mermaid
+flowchart TD
+  A[Buka /app/try] --> B[Halaman membuat kunci testnet di memori]
+  B --> C[Friendbot, lalu saham uji dan dolar uji]
+  C --> D[Pinjam: transaksi asli di kontrak yang sama]
+  D --> E[Minta kontrak melikuidasi pinjaman itu]
+  E --> F{Jawaban kontrak}
+  F -->|bursa tutup| G[Ditolak, error 8]
+  F -->|bursa buka, pinjaman sehat| H[Ditolak, error 15]
+  D --> I[Lunasi, saham kembali]
+```
+
+Akun sementara juga bisa dipakai di halaman lain. Akun itu hilang saat halaman dimuat ulang, dan spanduk di atas mengatakannya. Permintaan likuidasi hanya disimulasikan jaringan, jadi tidak ada yang dikirim. Di sampingnya ada dua pinjaman kembar dari salinan dengan harga simulasi: satu dilikuidasi saat bursa buka, satunya ditolak karena bursa sudah tutup (`ops/twins.mjs`).
 
 ## Meminjam dan melunasi
 
@@ -43,6 +59,7 @@ Pinjaman yang jatuh tempo hanya selesai lewat pelunasan penuh.
 | Harga melompat lebih dari 10% | Harga ditahan. Pinjaman baru dan likuidasi berhenti sampai pengamatan kedua, minimal 60 detik kemudian |
 | Publisher mati | Harga kedaluwarsa. Tidak ada pinjaman baru atau likuidasi; pelunasan tetap jalan |
 | Wallet menolak, memakai akun atau jaringan lain, atau tidak menjawab | Tidak ada yang dikirim; layar menjelaskan langkah berikutnya |
+| Friendbot tidak menjawab saat membuat akun sementara | Akun tidak dibuat; diminta mencoba lagi sebentar kemudian |
 | Jaringan lambat mengonfirmasi | Diminta memeriksa pinjaman dulu sebelum mencoba lagi, dengan tautan transaksinya |
 | Lender menarik saat pool terpakai | Ditolak dengan alasan; bisa menarik sebatas kas |
 | Jaminan tidak menutup utang | Cadangan menanggung dulu, lalu biaya yang belum dibagikan, lalu lender |

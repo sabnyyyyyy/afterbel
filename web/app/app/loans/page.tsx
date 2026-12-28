@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { LoanCard } from '@/components/loan-card';
 import { useChain } from '@/components/provider';
-import { Reading } from '@/components/ui';
+import { ConnectOrTry, Reading } from '@/components/ui';
 import { stockOf } from '@/lib/loan-math';
 import { loanName } from '@/lib/words';
 
@@ -17,7 +17,7 @@ const ENDINGS = [
 ];
 
 export default function Loans() {
-  const { market, account, address, connect } = useChain();
+  const { market, account, address } = useChain();
   return (
     <>
       <div className="page-head">
@@ -47,9 +47,7 @@ export default function Loans() {
                 Get a loan
               </Link>
             ) : (
-              <button type="button" className="button" onClick={connect}>
-                Connect wallet
-              </button>
+              <ConnectOrTry />
             )}
           </div>
           <div>

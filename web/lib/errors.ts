@@ -37,6 +37,10 @@ export const isCancelled = (error: unknown) =>
 export const hashOf = (error: unknown) =>
   /(?:Transaction failed |"hash":\s*")([0-9a-f]{64})/.exec(messageOf(error))?.[1];
 
+/** The number a contract refused with, if it did. */
+export const contractError = (error: unknown) =>
+  Number(/Error\(Contract, #(\d+)\)/.exec(messageOf(error))?.[1]) || undefined;
+
 /** Turn a wallet, network or contract failure into something the user can act on. */
 export function explain(error: unknown, method: Method): string {
   const text = messageOf(error);
@@ -46,12 +50,15 @@ export function explain(error: unknown, method: Method): string {
   if (/Waited \d+ seconds/.test(text)) {
     return 'Stellar has not confirmed this yet. It may still go through, so check your loans and balances before you try again.';
   }
-  const code = Number(/Error\(Contract, #(\d+)\)/.exec(text)?.[1]);
+  if (/friendbot/i.test(text)) {
+    return 'The testnet faucet for XLM did not answer. Wait a minute and try again.';
+  }
+  const code = contractError(error);
   if (code === 100) return 'Your balance is too low for this.';
   if (method === 'faucet' && code === 1) {
     return 'You already received test funds. You can ask again an hour after the last time.';
   }
-  const table = ['buy', 'sell', 'sell_to_repay'].includes(method) && code < 6 ? DESK : LOAN;
+  const table = ['buy', 'sell', 'sell_to_repay'].includes(method) && code && code < 6 ? DESK : LOAN;
   if (code && table[code]) return table[code];
   if (isCancelled(error)) return 'You cancelled in your wallet. Nothing was sent.';
   if (/not connected|set the wallet first|not allowed/i.test(text)) {

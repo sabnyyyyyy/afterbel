@@ -1,0 +1,18 @@
+{
+  "network": "testnet",
+  "prices": "SIMULATED",
+  "loanBook": "CADRCEAGPSLLJZPAOB6RSR7WHRCEVQO2ZWGMWXUT3FQZL2WPYDYUDMQQ",
+  "closed": "2026-12-28T21:31:21.000Z",
+  "ltv": 8564,
+  "liquidated": {
+    "id": 12,
+    "opened": "5b6a8f217a03539d01280253d0fd0a8e35550b64dd8185a888a271f03236d4b2",
+    "hash": "cf844d16002a5b17ead6c3336726fe556629fb15f4297c3efb81b6e1747c3368",
+    "paid": "2610.70",
+    "shares": "47.26"
+  },
+  "refused": {
+    "id": 13,
+    "opened": "7c21679cb222af50e95ad30ae42ea2879036d94d48373f67dcae22f277194e84"
+  }
+}

@@ -1,12 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { addShares, quoteSell, repay, sellToRepay, takeShares, type Loan, type Stock } from '@/lib/chain';
+import { addShares, loanBookOf, quoteSell, repay, sellToRepay, takeShares, type Loan, type Stock } from '@/lib/chain';
 import { amountText, dollars, duration, parseAmount, percent, shares, when } from '@/lib/format';
 import { goods, isXlm, loanName, quantity } from '@/lib/words';
 import { loanState, priceAt, repayAllAmount, toCure, type LoanState } from '@/lib/loan-math';
 import { DropScale } from './drop-scale';
 import { useChain } from './provider';
+import { LiquidationCheck } from './liquidation-check';
 import { ReminderLinks } from './reminder';
 import { ActionButton, AmountField, Choice, Rows } from './ui';
 
@@ -227,7 +228,14 @@ export function LoanCard({ loan, stock }: { loan: Loan; stock: Stock }) {
             </>
           )}
         </div>
-        <ReminderLinks loan={loan} />
+        <div className="loan-foot">
+          <ReminderLinks loan={loan} />
+          <div className="reminder">
+            <h3>Can someone liquidate it now?</h3>
+            <p className="hint">Ask the contract. The network runs the call and shows the answer, but nothing is sent.</p>
+            <LiquidationCheck loanBook={loanBookOf(loan.asset)} id={loan.id} debt={loan.health.debt} />
+          </div>
+        </div>
       </div>
     </article>
   );

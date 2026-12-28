@@ -254,12 +254,42 @@ Pinjaman XLM pada jam yang sama, `node ops/xlm-flow.mjs`:
 | sell 0.2 TSLA | [dde0702836…](https://stellar.expert/explorer/testnet/tx/dde07028363715e3f356dd9bbf2810b8a1c9de29261e92bd0abc5952bbd08f40) |
 | borrow 250 against 2 shares, left open over the closure | [7807d72dfe…](https://stellar.expert/explorer/testnet/tx/7807d72dfec93f5f5ec01d520d7bf4095a493abf1e6fb1a35e2ce07f1aad0f50) |
 
+## Dua pinjaman kembar dan bel penutupan, harga simulasi
+
+29 Des 2026, 04:26–04:31 WIB, `node ops/twins.mjs`, salinan simulasi `CADRCEAGPSLLJZPAOB6RSR7WHRCEVQO2ZWGMWXUT3FQZL2WPYDYUDMQQ`. Hasilnya ada di `deployments/twins.json` dan ditampilkan di `/app/try`.
+
+| Langkah | Bukti |
+|---|---|
+| Sesi bursa simulasi dibuka, 4,5 menit | [b79d5b147d…](https://stellar.expert/explorer/testnet/tx/b79d5b147da4af2e0258e055d1c919e5e2c43280dcfafdc7a6735d02ba6cd7c5) |
+| Pinjaman 12: 2.980 dengan 60 saham | [5b6a8f217a…](https://stellar.expert/explorer/testnet/tx/5b6a8f217a03539d01280253d0fd0a8e35550b64dd8185a888a271f03236d4b2) |
+| Pinjaman 13: sama persis | [7c21679cb2…](https://stellar.expert/explorer/testnet/tx/7c21679cb222af50e95ad30ae42ea2879036d94d48373f67dcae22f277194e84) |
+| Harga turun dari 100 ke 58; LTV keduanya 85,6%, batas keras 80% | [61cf4ba364…](https://stellar.expert/explorer/testnet/tx/61cf4ba36458f886adeb131f12cc1ab7ef9fc44d2b89acf309f400b34a34089f) |
+| Pinjaman 12 dilikuidasi: 2.610,70 untuk 47,26 saham | [cf844d1600…](https://stellar.expert/explorer/testnet/tx/cf844d16002a5b17ead6c3336726fe556629fb15f4297c3efb81b6e1747c3368) |
+| Pinjaman 13 juga bisa dilikuidasi pada saat itu | Simulasi berhasil |
+| Bursa tutup; likuidasi pinjaman 13 ditolak | Simulasi ditolak, kode 8 |
+
+Pinjaman 13 sengaja dibiarkan terbuka. Menjalankan `npm run stress` membuka bursa simulasi lagi, dan keeper-nya bisa melikuidasi pinjaman itu. Setelah itu jalankan lagi `ops/twins.mjs`.
+
+## Coba tanpa wallet
+
+29 Des 2026, bursa tutup, kontrak terbaru, lewat tombol di browser. Semua hash sukses di Horizon.
+
+| Langkah | Desktop | Mobile (375 px) |
+|---|---|---|
+| Akun dibuat friendbot | [9b93dd08b5…](https://stellar.expert/explorer/testnet/tx/9b93dd08b511b6846834381b3e0141db368ef5bbd4e725a2722433881611865a) | [c5d46877c9…](https://stellar.expert/explorer/testnet/tx/c5d46877c980afa6da1463e55b99d57b803b6c20eeace9d86bbf32c19b430ec1) |
+| Pinjam 170 dengan 2 TSLA | [9d7d0b7e69…](https://stellar.expert/explorer/testnet/tx/9d7d0b7e69d39f04c3b9476683e605c0527f8aa317b6811d3a84ed7d2344ec6b) | [d48e916ba7…](https://stellar.expert/explorer/testnet/tx/d48e916ba7d513057827087a33022d5bb7ce9f67c3145d676028bb547c331876) |
+| Minta kontrak melikuidasi | Ditolak, kode 8 | Ditolak, kode 8 (dicoba di pinjaman 13) |
+| Lunasi | [cbc82f0323…](https://stellar.expert/explorer/testnet/tx/cbc82f0323472a33366cd2e1c29b8fdb795071b27ec1207c74e54e57dfe4ab02) | [38b1380eb6…](https://stellar.expert/explorer/testnet/tx/38b1380eb62ab04052f87f354b57066b83e62342082f005298d3e381ec1883d9) |
+
+Akun yang sama lalu [meminjam 25 dengan 1.000 XLM](https://stellar.expert/explorer/testnet/tx/b0d05d5d787ce122f7e6a56bba8a1f4187cc22aad389eeefe37337f6e94a7376) lewat halaman Borrow; likuidasinya ditolak dengan kode 15 (sehat). Friendbot yang gagal (jawaban 429 buatan) menampilkan pesan dan tidak membuat akun. localStorage, sessionStorage, dan cookie kosong. Jalur wallet biasa dicek ulang dengan wallet pengganti: sambung, [ambil saham uji](https://stellar.expert/explorer/testnet/tx/b97c591637cf7f1d23dc3d60c942ca8152501830be6b65f527d0fda91e758fd8), putuskan. Dua bug lama ditemukan dan diperbaiki: halaman baru kadang terbuka di tengah saat pindah tab atau setelah meminjam.
+
 ## Belum diuji
 
 | Uji | Alasan |
 |---|---|
 | Pinjaman saham di kontrak terbaru dengan MetaMask | Lolos di kontrak sebelumnya. Di kontrak terbaru baru lewat skrip |
 | Harga otomatis dari GitHub selama satu hari bursa penuh | 28 Des baru mulai tiga jam setelah bursa buka |
+| Jawaban kontrak saat bursa asli buka, dari tombol di website | Dicek saat bursa tutup saja. Lewat skrip, kode 15 dan 16 sudah pernah keluar di salinan simulasi |
 | Wallet selain MetaMask | Belum ada yang dicoba dengan tanda tangan sungguhan |
 | Berkas `.ics` di aplikasi kalender dan penyimpanan di Google Calendar | Baru isi berkas dan tautannya yang diperiksa |
 | Margin call dan likuidasi di pool XLM | Harga asli tidak bisa kita turunkan. Kode kontraknya sama dengan yang lolos di salinan simulasi |

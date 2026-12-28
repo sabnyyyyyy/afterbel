@@ -1,6 +1,7 @@
 import { contract, rpc } from '@stellar/stellar-sdk';
 import { makeRoomForOthers } from '../../ops/borrow-room.mjs';
 import { PASSPHRASE, RPC_URL, contracts, stocks, xlm } from './config.ts';
+import { contractError } from './errors.ts';
 import specs from './specs.json' with { type: 'json' };
 
 export const UNIT = 10_000_000n;
@@ -251,12 +252,29 @@ export const quoteBuy = (asset: string, usd: bigint) =>
 export const quoteSell = (asset: string, shares: bigint) =>
   read<bigint>(desk(asset), 'quote_sell', { asset, shares });
 
+/**
+ * Asks a loan contract to liquidate a loan now, without sending anything: the network runs the
+ * call and throws the result away. Returns the contract's error, or undefined if it would allow it.
+ */
+export async function askToLiquidate(loanBook: string, loan_id: bigint, liquidator: string, max_usd: bigint) {
+  try {
+    const args = { liquidator, loan_id, max_usd, min_shares: 0n };
+    await read(client('loan_book', loanBook), 'liquidate', args);
+  } catch (error) {
+    const code = contractError(error);
+    if (!code) throw error;
+    // Too few test dollars to pay for it. Every check on the loan itself has passed by then.
+    return code === 100 ? undefined : code;
+  }
+}
+export const loanBookOf = (asset: string) => venueOf(asset).loanBook;
+
 // ---------------------------------------------------------------- acting
 
 /** Create the account on testnet and give it XLM for network fees. */
 export async function fundAccount(address: string) {
   const response = await fetch(`https://friendbot.stellar.org?addr=${address}`);
-  if (!response.ok && (await spendableXlm(address)) === undefined) throw new Error('network: friendbot failed');
+  if (!response.ok && (await spendableXlm(address)) === undefined) throw new Error('friendbot failed');
 }
 
 export const faucet = (s: Signer, id: string) => send(token(id, s), 'faucet', { to: s.address });

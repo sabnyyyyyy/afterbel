@@ -96,6 +96,11 @@ small { font-size: 0.8125rem; font-weight: 400; color: var(--muted); }
 .panel { padding: 32px; }
 .loading { padding: 40px; color: var(--muted); text-align: center; }
 .hint { font-size: 0.875rem; color: var(--muted); }
+.connect { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+.connect a:not(.button), .link { font-weight: 600; }
+.link { padding: 0; border: 0; background: none; color: var(--green-2); text-decoration: underline; text-underline-offset: 3px; }
+.debt .connect a:not(.button) { color: inherit; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .estimator { display: grid; grid-template-columns: 340px 1fr; gap: 20px; }
 .stock-list { display: grid; gap: 10px; }
@@ -322,6 +327,27 @@ i[data-state='overdue'], i[data-state='liquidatable'] { background: var(--red); 
 .reminder { display: grid; gap: 6px; align-content: start; }
 .reminder h3 { font-size: 1rem; }
 .reminder > div { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.loan-foot { display: grid; gap: 22px; align-content: start; }
+.check { display: grid; gap: 12px; justify-items: start; }
+.verdict { padding: 12px 14px; border-radius: 10px; background: #e2ede5; }
+.steps { display: grid; counter-reset: step; }
+.steps li { position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 16px; padding-bottom: 30px; counter-increment: step; }
+.steps li:last-child { padding-bottom: 0; }
+.steps li:not(:last-child)::before { content: ''; position: absolute; left: 16px; top: 40px; bottom: 6px; width: 2px; background: var(--line); }
+.step-mark { display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid var(--green); border-radius: 50%; color: var(--green); font-weight: 800; }
+.step-mark:empty::before { content: counter(step); }
+[data-done] > .step-mark { background: var(--green); color: #fff; }
+.step-mark svg { width: 18px; }
+.steps li > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; justify-items: start; }
+.steps .button { padding-block: 8px; white-space: normal; }
+.steps h2 { font-size: 1.1875rem; line-height: 34px; }
+.steps p { color: var(--muted); }
+.steps :is(.verdict, .problem) { color: inherit; }
+.steps a, .twins a { font-weight: 600; }
+.twins { display: grid; gap: 14px; justify-items: start; }
+.twins h2 { font-size: 1.375rem; font-weight: 800; }
+.twins > div { display: grid; gap: 8px; justify-items: start; width: 100%; padding-top: 16px; border-top: 1px solid var(--line); }
+.twins h3 { font-size: 1.0625rem; }
 .loan-body { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; gap: 0 36px; }
 .loan-actions { grid-area: 1 / 2 / 3; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-content: start; }
 .loan-actions .choice label { flex-basis: 120px; }

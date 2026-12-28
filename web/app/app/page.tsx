@@ -9,7 +9,7 @@ import { newYorkMidnight, sessionsBetween } from '@/lib/market-hours';
 import { STATE_TEXT, nextStep } from '@/components/loan-card';
 import { useChain, useNow } from '@/components/provider';
 import { TestFunds } from '@/components/test-funds';
-import { PoolRows, Reading } from '@/components/ui';
+import { ConnectOrTry, PoolRows, Reading } from '@/components/ui';
 
 const DAY = 86_400;
 
@@ -52,14 +52,11 @@ export default function Overview() {
 
 /** Without a wallet: how to start. */
 function Welcome() {
-  const { connect } = useChain();
   return (
     <section className="card debt welcome">
       <div>
         <h2>Borrow test dollars against test shares or XLM</h2>
-        <button type="button" className="button brass" onClick={connect}>
-          Connect wallet
-        </button>
+        <ConnectOrTry brass />
       </div>
       <ol>
         <li>Connect a Stellar wallet set to testnet.</li>

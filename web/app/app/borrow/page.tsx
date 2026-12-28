@@ -127,7 +127,10 @@ export default function Borrow() {
               const ok = await run('borrow', `You borrowed ${dollars(usd)}.`, (s) =>
                 borrow(s, stock.token, collateral, usd, termIndex),
               );
-              if (ok) router.push('/app/loans');
+              if (!ok) return;
+              // Without this the loans page opens as far down as this one was.
+              window.scrollTo({ top: 0, behavior: 'instant' });
+              router.push('/app/loans');
             }}
           >
             {ready ? `Borrow ${dollars(usd)}` : 'Borrow'}

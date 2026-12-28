@@ -54,7 +54,11 @@ There is one exception, and we would rather you hear it from us: in a steep fall
 
 ## Try it yourself
 
-Open https://www.afterbell.web.id/app with a wallet on Stellar testnet. The test tokens are free. Or [watch the demo](https://x.com/AfterbellLoans/status/2136182135338029524) (2 min 20 s).
+**No wallet needed.** Open https://www.afterbell.web.id/app/try and choose "Start with a test account". In about a minute you open a real testnet loan, ask the contract to liquidate it, and repay it. Every transaction has a link.
+
+On the same page are two equal loans that fell far past their limit in the same drop (simulated price). One was liquidated while the market was open. For the other, the bell rang first. Ask the contract to take it, and it refuses.
+
+You can also connect your own wallet on Stellar testnet. Or [watch the demo](https://x.com/AfterbellLoans/status/2136182135338029524) (2 min 20 s).
 
 **No need to wait for the opening bell.** Afterbell also lends against XLM, around the clock, at a live price from Reflector. XLM never closes, so those loans have lower limits and no weekend protection.
 
@@ -102,10 +106,10 @@ Nilai resmi: working product 30, innovation 25, market fit 25, code quality 20 (
 
 | Kriteria | Yang ditunjukkan |
 |---|---|
-| Working product | Pinjam dan lunasi XLM di website. Bisa kapan saja, tidak menunggu bursa |
-| Innovation | Contoh margin call Jumat sampai Senin di halaman depan. Aturannya ada di kontrak, bukan di website |
+| Working product | `/app/try`: pinjam dan lunasi tanpa wallet, transaksi asli |
+| Innovation | Pinjaman kembar di `/app/try`: kontrak menolak likuidasi setelah bel tutup. Contoh margin call Jumat sampai Senin di halaman depan. Aturannya ada di kontrak, bukan di website |
 | Market fit | 32,5 dari 168 jam, dan token saham yang sedikit dipakai sebagai jaminan. Akui bahwa belum ada wawancara pengguna |
-| Code quality | Tes, [pemeriksaan keamanan](security-review.md), dan [catatan uji](transaction-test-plan.md) |
+| Code quality | Tes yang jalan otomatis di GitHub, [pemeriksaan keamanan](security-review.md), dan [catatan uji](transaction-test-plan.md) |
 
 Kalau ditanya **"bedanya dengan swap?"**: swap menjual asetnya. Di sini aset hanya dititip dan kembali setelah utang lunas, seperti gadai emas.
 

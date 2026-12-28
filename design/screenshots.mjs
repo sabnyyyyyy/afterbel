@@ -23,6 +23,7 @@ const PICTURES = [
   ['landing', '/', 1440, 810],
   ['margin-call', '/', 1440, 900, at('If the price falls, you get time to act')],
   ['overview', `/app${who}`, 1440, 980],
+  ['try', '/app/try', 1440, 960, `[...document.querySelectorAll('button')].find((b) => b.textContent === 'Try to liquidate it').click()`],
   ['borrow', `/app/borrow${who}`, 1440, 900, type(['2', '200'])],
   ['trade', `/app/trade${who}`, 1440, 760, type(['100'])],
   ['lend', `/app/lend${who}`, 1440, 760],
@@ -44,7 +45,7 @@ try {
     await page.run(
       `document.head.insertAdjacentHTML('beforeend', '<style>nextjs-portal{display:none}html{scroll-behavior:auto!important}</style>');${script ?? ''}`,
     );
-    await pause(1_500);
+    await pause(name === 'try' ? 5_000 : 1_500); // the contract's answer takes a moment
     const { data } = await page.send('Page.captureScreenshot', { format: 'png' });
     await sharp(Buffer.from(data, 'base64')).webp({ quality: 86 }).toFile(`docs/images/${name}.webp`);
     console.log(name);

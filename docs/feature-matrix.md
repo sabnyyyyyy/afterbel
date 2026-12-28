@@ -19,4 +19,6 @@
 | Bagian platform 10% dari biaya, dengan tombol tarik | Tambahan | 3 | Testnet, harga asli dan simulasi. Tombol tarik: browser dengan wallet pengganti |
 | Tambah tenggat pinjaman ke kalender | Tambahan | 3 | Tanggal jatuh tempo dicek di browser desktop dan mobile. Tenggat margin call: unit test |
 | Pinjaman jaminan XLM, harga Reflector | Tambahan | 3 | Testnet, harga Reflector asli. Browser desktop dan mobile dengan wallet pengganti. Margin call dan likuidasi di pool ini belum dijalankan |
+| Coba tanpa wallet, akun testnet sementara | Tambahan | 4 | Testnet, harga asli. Browser desktop dan mobile, juga build produksi |
+| Tanya kontrak: bisakah pinjaman ini dilikuidasi sekarang? | Pembeda | 4 | Testnet. Error 8 saat bursa tutup, error 15 untuk pinjaman XLM yang sehat |
 | Passkey tanpa private key di browser | Tambahan | 3 | Disarankan tidak dikerjakan |

@@ -10,13 +10,15 @@
 Fixed-term loans against tokenized US stocks on Stellar.<br>
 While the US market is closed, your loan cannot be liquidated.
 
-**[Open the app](https://www.afterbell.web.id/app)** · **[Watch the demo](https://x.com/AfterbellLoans/status/2136182135338029524)** · [The problem](#the-problem) · [The solution](#the-solution) · [User flow](#user-flow) · [Website guide](#website-guide) · [Proof on testnet](#proof-on-testnet) · [How to run](#how-to-run)
+**[Try it without a wallet](https://www.afterbell.web.id/app/try)** · **[Watch the demo](https://x.com/AfterbellLoans/status/2136182135338029524)** · [The problem](#the-problem) · [The solution](#the-solution) · [User flow](#user-flow) · [Website guide](#website-guide) · [Check it yourself](#check-it-yourself) · [Proof on testnet](#proof-on-testnet) · [How to run](#how-to-run)
 
 <img src="docs/images/landing.webp" alt="The Afterbell landing page: a stock exchange at night, with the market status under it" width="860">
 
+[![Tests](https://github.com/sabnyyyyyy/afterbel/actions/workflows/tests.yml/badge.svg)](https://github.com/sabnyyyyyy/afterbel/actions/workflows/tests.yml)
+
 </div>
 
-> **Status, 24 December 2026.** Runs on Stellar **testnet** with test tokens that are worth nothing. Built for Stellar Hacks: Full Orbit. Not audited. See [what is real and what is not](#what-is-real-and-what-is-not).
+> **Status, 29 December 2026.** Runs on Stellar **testnet** with test tokens that are worth nothing. Built for Stellar Hacks: Full Orbit. Not audited. See [what is real and what is not](#what-is-real-and-what-is-not).
 
 ## What it is
 
@@ -116,9 +118,10 @@ Of the fee, 80% goes to lenders, 10% to a reserve that absorbs losses first, and
 | Page | Path | What you do there |
 |---|---|---|
 | Landing | `/` | Estimate a loan and see how a margin call plays out over a weekend |
+| Try | `/app/try` | Borrow and repay with a temporary test account, and ask the contract to liquidate a loan |
 | Overview | `/app` | See what you owe or could borrow, what you hold, trading hours for the next 7 days, and the most urgent thing to do |
 | Borrow | `/app/borrow` | Open a loan. Shows the fee, due date, and the prices that would cause trouble |
-| Loans | `/app/loans` | See what to repay or add to end a margin call. Repay, add shares, take shares out, sell to close, or put the deadline in your calendar |
+| Loans | `/app/loans` | See what to repay or add to end a margin call. Repay, add shares, take shares out, sell to close, put the deadline in your calendar, or ask the contract whether anyone could liquidate the loan now |
 | Trade | `/app/trade` | Buy or sell test shares |
 | Lend | `/app/lend` | Deposit dollars in the pool or withdraw them |
 
@@ -142,7 +145,13 @@ Add `?address=G…` to any app page to look at an account without a wallet.
 
 <img src="docs/images/landing-phone.webp" alt="Landing page on a phone" width="260"> <img src="docs/images/borrow-phone.webp" alt="Borrow page on a phone" width="260">
 
-### Try it step by step
+### Try it without a wallet
+
+Open https://www.afterbell.web.id/app/try and choose **Start with a test account**. The page creates a testnet key, keeps it in memory only, and takes free test money. From there you open a real loan, ask the contract to liquidate it, and repay. It takes about a minute. The account is gone when the page reloads.
+
+<img src="docs/images/try.webp" alt="The try page: four steps on the left, two equal loans on the right, and the contract refusing to liquidate one of them" width="860">
+
+### With your own wallet
 
 1. Open https://www.afterbell.web.id/app, or start the website yourself as shown in [How to run](#how-to-run).
 2. Choose **Connect wallet**. Use Varial (formerly Freighter) set to testnet, or MetaMask.
@@ -195,10 +204,22 @@ flowchart LR
 
 The contracts are written in Rust with `soroban-sdk` 28 and OpenZeppelin's Stellar token library. The website uses Next.js 16, the Stellar SDK and Stellar Wallets Kit. The street in the hero was modelled and rendered in Blender by [`design/hero.py`](design/hero.py), then animated in the browser.
 
+## Check it yourself
+
+| Claim | How to check it |
+|---|---|
+| A loan opens and closes on testnet | Follow the four steps on [the try page](https://www.afterbell.web.id/app/try). Each transaction has a link |
+| The contract, not the website, refuses to liquidate while the market is closed | On the same page, ask about loan 13. It is past the limit where its twin, loan 12, [was liquidated](https://stellar.expert/explorer/testnet/tx/cf844d16002a5b17ead6c3336726fe556629fb15f4297c3efb81b6e1747c3368), but the market closed first. The answer is contract error 8 |
+| The rule in code | [`open_quote`](contracts/loan-book/src/lib.rs) runs before every margin call and liquidation |
+| The tests pass | [The Tests workflow](.github/workflows/tests.yml) runs the 46 contract tests, the website and script tests, and the build for each change |
+| You can run it | [How to run](#how-to-run) needs two commands and no key |
+
 ## Proof on testnet
 
 | What | Result |
 |---|---|
+| Two equal loans in the same fall to $58 (simulated prices): one liquidated while the market was open, the other refused after it closed | [Loan 12](https://stellar.expert/explorer/testnet/tx/5b6a8f217a03539d01280253d0fd0a8e35550b64dd8185a888a271f03236d4b2), [its liquidation](https://stellar.expert/explorer/testnet/tx/cf844d16002a5b17ead6c3336726fe556629fb15f4297c3efb81b6e1747c3368), [loan 13](https://stellar.expert/explorer/testnet/tx/7c21679cb222af50e95ad30ae42ea2879036d94d48373f67dcae22f277194e84) |
+| Without a wallet, on the website: 170 test dollars against 2 TSLA test shares at the real closing price, then repaid | [Borrow](https://stellar.expert/explorer/testnet/tx/9d7d0b7e69d39f04c3b9476683e605c0527f8aa317b6811d3a84ed7d2344ec6b), [repay](https://stellar.expert/explorer/testnet/tx/cbc82f0323472a33366cd2e1c29b8fdb795071b27ec1207c74e54e57dfe4ab02) |
 | A loan at a real TSLA price from a MetaMask wallet: 2 test shares in, 250 test dollars out, repaid 85 seconds later (on the previous loan contract, before the platform share) | [Borrow](https://stellar.expert/explorer/testnet/tx/e83c3ce28c7386d4c3e67c41742d825e12a567f0b3cde6979a13ff74620d5c35), [repay](https://stellar.expert/explorer/testnet/tx/84891eb930f15e4c83f336768e0611da486ad45eacad6610ef74eee778a93b33) |
 | The full loan test at a real TSLA price, from a script | [Borrow](https://stellar.expert/explorer/testnet/tx/49c1c085dae36448e694074c9503272a2c88918defe61d5ab656fec0ad9250e4), [repay](https://stellar.expert/explorer/testnet/tx/344661dfeb324de56cd98e306c113acf3c1df79b75c8858a20b55d461ae91c46) |
 | Afterbell's 10% of that loan's fee, sent to its treasury address | [Claim](https://stellar.expert/explorer/testnet/tx/222ec0c4534629f2172c63806613f60fb692b5b4208b6187075d17298fd476e8) |
@@ -223,6 +244,7 @@ Every transaction, including the refused ones, is in [the test record](docs/tran
 | XLM price | Real, from Reflector's testnet oracle. We cannot change it |
 | Margin calls and liquidations | Real transactions, on a **separate copy with simulated prices** and shorter times |
 | Loan with real stock prices | Tested on 24 December 2026, and on 28 December on the current contracts, while the US market was open: borrow, add shares, repay, buy and sell |
+| Test account without a wallet | A real testnet account and real transactions. The key exists only in the open page, so it is for test money only |
 | Real wallet | Loans against TSLA and against XLM were opened and repaid with MetaMask. Other wallets are **not tested yet** |
 
 Known limits:
@@ -243,6 +265,8 @@ npm install
 npm run dev
 ```
 
+Then open http://localhost:3100/app/try to use it without a wallet.
+
 Tests, and building the contracts, which also needs Rust 1.95 with `wasm32v1-none` and Stellar CLI 30:
 
 ```sh
@@ -262,6 +286,7 @@ CARGO_TARGET_DIR=target-wasm stellar contract build --optimize
 | `npm run prices -- --watch` | Publishes stock prices every five minutes. [A GitHub workflow](.github/workflows/prices.yml) can do this while the market is open |
 | `npm run keeper` | Looks at every loan once, starts margin calls and liquidates when allowed. `-- --watch` repeats it every minute. [A GitHub workflow](.github/workflows/keeper.yml) can do this |
 | `npm run deploy:stress`, `npm run stress` | Deploys the simulated-price copy and runs every loan ending on it |
+| `node ops/twins.mjs` | Opens the two equal loans shown on the try page. Takes five minutes, on the simulated-price copy |
 | `node ops/deploy-xlm.mjs`, `node ops/xlm-flow.mjs` | Deploys the XLM pool, and tests its loans with the live price |
 | `npm run test:web-flow` | Runs the website's own transaction code on the simulated-price copy |
 | `node ops/live-flow.mjs open`, then `closed` | Runs the same code with real stock prices, waiting for the US market to open or close |

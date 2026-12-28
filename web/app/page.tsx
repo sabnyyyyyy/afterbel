@@ -119,13 +119,16 @@ export default function Landing() {
           <div>
             <h2>Try it with test money</h2>
             <ol>
-              <li>Connect a Stellar wallet set to testnet.</li>
+              <li>Connect a Stellar wallet set to testnet, or start with a temporary test account.</li>
               <li>Get test dollars and test shares. They are free and worth nothing.</li>
               <li>Open a loan, then repay it or sell shares to close it. XLM works too, at any hour.</li>
             </ol>
-            <Link className="button" href="/app">
-              Open the app
-            </Link>
+            <div className="connect">
+              <Link className="button" href="/app/try">
+                Try without a wallet
+              </Link>
+              <Link href="/app">Open the app</Link>
+            </div>
           </div>
           <aside>
             <h3>What to know first</h3>

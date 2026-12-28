@@ -27,6 +27,7 @@ Setiap celah kontrak di bawah dibuktikan dulu dengan tes serangan yang berhasil 
 | Margin call atau likuidasi saat bursa tutup | Ditolak kontrak, diuji di testnet dengan harga asli |
 | Wallet mengembalikan transaksi lain, akun lain, atau jaringan lain | Ditolak website sebelum dikirim |
 | Kunci rahasia di repo | Tidak ada di berkas maupun riwayat commit |
+| Kunci akun sementara tertinggal di browser (29 Des) | Tidak ada di localStorage, sessionStorage, atau cookie. Hanya di memori, hilang saat dimuat ulang |
 
 ## Risiko yang tersisa
 
@@ -37,7 +38,8 @@ Setiap celah kontrak di bawah dibuktikan dulu dengan tes serangan yang berhasil 
 | Sedang | Desk memakai harga yang bisa berumur sampai 20 menit. Orang yang melihat harga lebih baru bisa untung dari desk | Token uji tidak bernilai |
 | Sedang | Keeper bergantung pada satu jadwal GitHub Actions, yang nyatanya jalan sekitar tiap 4–7 jam (paling lama 10,6 jam, 25–28 Des) | Siapa pun bisa memanggil margin call dan likuidasi |
 | Sedang | Lender bisa menarik dana saat harga jatuh, sebelum kerugian dibukukan | Belum ditangani |
-| Rendah | Token uji gratis, jadi banyak akun bisa menghabiskan pool uji | Pool bisa diisi ulang admin |
-| Rendah | `npm audit` masih melaporkan celah di paket turunan Stellar Wallets Kit | `elliptic`, `zod`, dan `stream-json` tidak ditemukan di JavaScript yang dikirim ke browser |
+| Rendah | Token uji gratis dan akun sementara dibuat sekali klik, jadi banyak akun bisa menghabiskan pool uji | Pool bisa diisi ulang admin |
+| Rendah | Skrip jahat di halaman bisa memakai kunci akun sementara selama halaman terbuka | Hanya testnet dan uang uji. Halaman tidak pernah meminta kunci milik pengguna |
+| Rendah | `npm audit` masih melaporkan celah di paket turunan Stellar Wallets Kit | Penanda `elliptic`, `zod`, `stream-json`, `semver`, dan `template` dari `es-toolkit` tidak ditemukan di JavaScript yang dikirim ke browser (dicek ulang 29 Des) |
 
 Yang tidak diperiksa: kode Stellar Wallets Kit, Snap MetaMask, kontrak Reflector, hosting Vercel, dan pengaturan akun GitHub.

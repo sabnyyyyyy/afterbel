@@ -1,6 +1,7 @@
 'use client';
 
 import { CircleAlert, CircleCheck, X } from 'lucide-react';
+import Link from 'next/link';
 import { useId, type ReactNode } from 'react';
 import { marketStatus } from '@/lib/market-hours';
 import type { Market } from '@/lib/chain';
@@ -176,6 +177,19 @@ export function NoticeBar() {
   );
 }
 
+/** For visitors: connect a wallet, or go on without one. */
+export function ConnectOrTry({ brass }: { brass?: boolean }) {
+  const { connect } = useChain();
+  return (
+    <div className="connect">
+      <button type="button" className={`button${brass ? ' brass' : ''}`} onClick={connect}>
+        Connect wallet
+      </button>
+      <Link href="/app/try">Try without a wallet</Link>
+    </div>
+  );
+}
+
 /** A button that signs something. Offers to connect first when there is no wallet. */
 export function ActionButton({
   children,
@@ -197,13 +211,9 @@ export function ActionButton({
   /** For screen readers, when the visible text is too short on its own. */
   name?: string;
 }) {
-  const { address, readOnly, busy, connect } = useChain();
+  const { address, readOnly, busy } = useChain();
   if (!address) {
-    return (
-      <button type="button" className="button" onClick={connect}>
-        Connect wallet
-      </button>
-    );
+    return <ConnectOrTry />;
   }
   return (
     <button

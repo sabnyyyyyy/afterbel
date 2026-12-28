@@ -13,6 +13,7 @@ import {
 import { StrKey } from '@stellar/stellar-sdk';
 import { readAccount, readMarket, type Account, type Market, type Sent, type Signer } from '@/lib/chain';
 import { explain, hashOf, isCancelled } from '@/lib/errors';
+import { forgetTestAccount, openTestAccount, takeFirstFunds, testAddress, testSigner } from '@/lib/test-account';
 import { forgetWallet, openWalletPicker, restoreWallet, signerFor } from '@/lib/wallet';
 
 const REFRESH_MS = 20_000;
@@ -25,10 +26,14 @@ type Chain = {
   address?: string;
   /** Looking at someone's public account through a link; actions are off. */
   readOnly: boolean;
+  /** Using a throwaway account whose key only this page holds. */
+  temporary: boolean;
   offline: boolean;
   busy?: string;
   notice?: Notice;
   connect: () => Promise<void>;
+  /** Continue without a wallet. Resolves to true once the account has its test funds. */
+  tryWithoutWallet: () => Promise<boolean>;
   disconnect: () => Promise<void>;
   dismiss: () => void;
   refresh: () => Promise<void>;
@@ -49,6 +54,7 @@ export function ChainProvider({ children }: { children: ReactNode }) {
   const [account, setAccount] = useState<Account>();
   const [address, setAddress] = useState<string>();
   const [readOnly, setReadOnly] = useState(false);
+  const [temporary, setTemporary] = useState(false);
   const [offline, setOffline] = useState(false);
   const [busy, setBusy] = useState<string>();
   const [notice, setNotice] = useState<Notice>();
@@ -77,7 +83,13 @@ export function ChainProvider({ children }: { children: ReactNode }) {
       setAddress(linked);
       return;
     }
-    restoreWallet().then((found) => found && setAddress(found));
+    const test = testAddress(); // still there after a visit to the landing page
+    if (test) {
+      setTemporary(true);
+      setAddress(test);
+      return;
+    }
+    restoreWallet().then((found) => found && !current.current && setAddress(found));
   }, []);
 
   useEffect(() => {
@@ -91,6 +103,8 @@ export function ChainProvider({ children }: { children: ReactNode }) {
   const connect = useCallback(async () => {
     try {
       const found = await openWalletPicker();
+      forgetTestAccount();
+      setTemporary(false);
       setReadOnly(false);
       setAccount(undefined);
       setAddress(found);
@@ -99,12 +113,37 @@ export function ChainProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const tryWithoutWallet = useCallback(async () => {
+    setBusy('test-account');
+    setNotice(undefined);
+    try {
+      const created = await openTestAccount();
+      setReadOnly(false);
+      setTemporary(true);
+      setAccount(undefined);
+      setAddress(created);
+      await takeFirstFunds(created);
+      const [nextMarket, nextAccount] = await Promise.all([readMarket(), readAccount(created)]);
+      setMarket(nextMarket);
+      if (current.current === created) setAccount(nextAccount);
+      return true;
+    } catch (error) {
+      console.error('test-account', error);
+      setNotice({ kind: 'failed', text: explain(error, 'faucet') });
+      return false;
+    } finally {
+      setBusy(undefined);
+    }
+  }, []);
+
   const disconnect = useCallback(async () => {
-    if (!readOnly) await forgetWallet();
+    if (temporary) forgetTestAccount();
+    else if (!readOnly) await forgetWallet();
+    setTemporary(false);
     setReadOnly(false);
     setAddress(undefined);
     setAccount(undefined);
-  }, [readOnly]);
+  }, [readOnly, temporary]);
 
   const run = useCallback<Chain['run']>(
     async (method, done, action) => {
@@ -112,7 +151,7 @@ export function ChainProvider({ children }: { children: ReactNode }) {
       setBusy(method);
       setNotice(undefined);
       try {
-        const sent = await action(signerFor(address));
+        const sent = await action(testSigner(address) ?? signerFor(address));
         await refresh(); // first, so the numbers on screen already match the message
         setNotice({ kind: 'done', text: done, hash: sent?.hash });
         return true;
@@ -133,16 +172,18 @@ export function ChainProvider({ children }: { children: ReactNode }) {
       account,
       address,
       readOnly,
+      temporary,
       offline,
       busy,
       notice,
       connect,
+      tryWithoutWallet,
       disconnect,
       refresh,
       run,
       dismiss: () => setNotice(undefined),
     }),
-    [market, account, address, readOnly, offline, busy, notice, connect, disconnect, refresh, run],
+    [market, account, address, readOnly, temporary, offline, busy, notice, connect, tryWithoutWallet, disconnect, refresh, run],
   );
   return <Context value={value}>{children}</Context>;
 }

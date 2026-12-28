@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Account, Keypair, Networks, Operation, TransactionBuilder } from '@stellar/stellar-sdk';
-import { explain, hashOf, isCancelled } from './errors.ts';
+import { contractError, explain, hashOf, isCancelled } from './errors.ts';
 import { amountText, duration, parseAmount } from './format.ts';
 import { cureEnds, marketStatus, newYorkMidnight } from './market-hours.ts';
 import type { Loan } from './chain.ts';
@@ -10,6 +10,7 @@ import { ltvOf, toCure } from './loan-math.ts';
 import { loanName } from './words.ts';
 import { calendarFile, googleUrl, reminderFor } from './reminder.ts';
 import { WalletMismatch, checkSigned } from './signed.ts';
+import { forgetTestAccount, openTestAccount, testAddress, testSigner } from './test-account.ts';
 
 const at = (text: string) => Date.parse(text) / 1000;
 
@@ -90,6 +91,29 @@ test('failures say what happened and what to do', () => {
   assert.equal(hashOf(pending), hash);
   assert.equal(hashOf(new Error(`Transaction failed ${hash}`)), hash);
   assert.match(explain(new Error('HostError: Error(Contract, #7)'), 'borrow'), /no fresh price/);
+  assert.match(explain(new Error('friendbot failed'), 'faucet'), /Wait a minute/);
+  assert.equal(contractError(new Error('HostError: Error(Contract, #8)\n\nEvent log')), 8);
+  assert.equal(contractError(new Error('Failed to fetch')), undefined);
+});
+
+test('the temporary account signs only for itself and can be forgotten', async (t) => {
+  const friendbot = t.mock.method(globalThis, 'fetch', async () => new Response('{}'));
+  const address = await openTestAccount();
+  assert.equal(friendbot.mock.callCount(), 1);
+  assert.equal(testAddress(), address);
+  assert.equal(testSigner(Keypair.random().publicKey()), undefined);
+
+  const xdr = new TransactionBuilder(new Account(address, '1'), { fee: '100', networkPassphrase: Networks.TESTNET })
+    .addOperation(Operation.bumpSequence({ bumpTo: '5' }))
+    .setTimeout(60)
+    .build()
+    .toXDR();
+  const signed = await testSigner(address)!.signTransaction(xdr);
+  checkSigned(xdr, signed.signedTxXdr, address);
+
+  forgetTestAccount();
+  assert.equal(testAddress(), undefined);
+  assert.equal(testSigner(address), undefined);
 });
 
 test('reminders name the next deadline and make a valid calendar file', () => {

@@ -21,7 +21,7 @@ const TABS = [
 
 export function AppShell({ children }: { children: ReactNode }) {
   const path = usePathname();
-  const { address, readOnly, account, market, offline, connect, disconnect } = useChain();
+  const { address, readOnly, temporary, account, market, offline, connect, disconnect } = useChain();
   // A link to someone's account keeps working while moving between pages.
   const keep = readOnly && address ? `?address=${address}` : '';
   const urgent = account?.loans.some((l) => !['healthy', 'near'].includes(loanState(l)));
@@ -51,7 +51,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 type="button"
                 className="icon-button"
                 onClick={disconnect}
-                aria-label={readOnly ? 'Stop viewing this account' : 'Disconnect wallet'}
+                aria-label={readOnly ? 'Stop viewing this account' : temporary ? 'Leave the test account' : 'Disconnect wallet'}
               >
                 <LogOut aria-hidden />
               </button>
@@ -68,6 +68,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
       {SIMULATED && <p className="banner warn">This build uses simulated prices.</p>}
       {readOnly && <p className="banner">You are viewing someone else's account. Actions are off.</p>}
+      {temporary && (
+        <p className="banner">
+          You are using a temporary test account. It is gone when you reload or close this page.
+        </p>
+      )}
       {offline && market && (
         <p className="banner warn">The Stellar testnet did not answer. The numbers below may be old.</p>
       )}
