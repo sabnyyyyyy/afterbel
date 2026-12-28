@@ -74,7 +74,7 @@ Pool XLM adalah kontrak terpisah dengan fee dan wallet penerimanya sendiri. Paka
 
 ## Keeper otomatis di GitHub Actions
 
-[keeper.yml](../.github/workflows/keeper.yml) memeriksa semua pinjaman sekali tiap kali jalan, siang dan malam, karena XLM tidak pernah tutup. Jadwalnya tiap 15 menit, tetapi GitHub melewatkan sebagian besar: 25–28 Des nyatanya sekitar tiap 4–5 jam. Workflow itu butuh kunci `stockloan-keeper`. Kunci ini tidak punya hak khusus di kontrak. Pencurinya hanya bisa mengambil isi walletnya: dolar uji dan XLM testnet.
+[keeper.yml](../.github/workflows/keeper.yml) memeriksa semua pinjaman sekali tiap kali jalan, siang dan malam, karena XLM tidak pernah tutup. Jadwalnya tiap 15 menit, tetapi GitHub melewatkan sebagian besar: 25–28 Des nyatanya sekitar tiap 4–7 jam, paling lama 10,6 jam. Workflow itu butuh kunci `stockloan-keeper`. Kunci ini tidak punya hak khusus di kontrak. Pencurinya hanya bisa mengambil isi walletnya: dolar uji dan XLM testnet.
 
 1. Kirim kuncinya ke GitHub Secrets. Kuncinya tidak muncul di layar:
 

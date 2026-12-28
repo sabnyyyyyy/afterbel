@@ -1,57 +1,67 @@
 {
   "network": "testnet",
   "prices": "Yahoo Finance quotes, one publisher",
-  "loanBook": "CDRKFA63SM6LKOTCVESU32ICLOXYB3YSCOSC4YZN22KOK6V726OBLN4J",
+  "loanBook": "CCQNE7WWPJOELFD4IO2YUOGH5AQKUCGAWU77F7MVLD4RVKYKACMBPAHD",
   "borrower": "GCQQNY54FWPL222OFNNAYLNPVP4K3HWERMU6BRKWW6DOP5PEGU2NWKEL",
   "log": [
     {
-      "step": "TSLA 395.71 from 2026-12-24T15:14:57.000Z, market open",
-      "at": "2026-12-24T15:19:35.000Z"
+      "step": "TSLA 384.19 from 2026-12-28T19:24:59.000Z, market open",
+      "at": "2026-12-28T19:28:54.000Z"
+    },
+    {
+      "step": "get test TSLA",
+      "at": "2026-12-28T19:29:02.000Z",
+      "hash": "ec14c835ed8fc0ad3b3981d962c022a9fc3a8e8645b8a45cf63cfe6f8df57bab"
+    },
+    {
+      "step": "get test dollars",
+      "at": "2026-12-28T19:29:07.000Z",
+      "hash": "ba83194934149beeada7109e857511eec603ec79400cc02e1f1e6783017afe41"
     },
     {
       "step": "refused: borrowing above the open-market limit",
-      "at": "2026-12-24T15:19:38.000Z",
+      "at": "2026-12-28T19:29:08.000Z",
       "contractError": 9
     },
     {
-      "step": "borrow 315.45 against 2 shares",
-      "at": "2026-12-24T15:19:41.000Z",
-      "hash": "49c1c085dae36448e694074c9503272a2c88918defe61d5ab656fec0ad9250e4"
+      "step": "borrow 306.24 against 2 shares",
+      "at": "2026-12-28T19:29:13.000Z",
+      "hash": "3178baa6f8a070994bffa7ced343de65e1a7347915f19e417a53791e5ff5bf30"
     },
     {
       "step": "add 1 share",
-      "at": "2026-12-24T15:19:46.000Z",
-      "hash": "7af1b3b6f540aebe19c3661767616204da741f09793532961087273677831bb5"
+      "at": "2026-12-28T19:29:16.000Z",
+      "hash": "8a3d15904609b9942f8d6fc06c630f4053604054353214b783614485cb0a12a5"
     },
     {
       "step": "repay 100",
-      "at": "2026-12-24T15:19:51.000Z",
-      "hash": "ff1b6b2c630bffa6c6ea7a116b57da7d67c8a4aab5a56da496f4e66e26f15da9"
+      "at": "2026-12-28T19:29:24.000Z",
+      "hash": "d6909d360a18b34f3a514d5f4dc3de18a3a9130773af2b8fc9935cf70417322b"
     },
     {
       "step": "repay the rest",
-      "at": "2026-12-24T15:19:56.000Z",
-      "hash": "344661dfeb324de56cd98e306c113acf3c1df79b75c8858a20b55d461ae91c46"
+      "at": "2026-12-28T19:29:33.000Z",
+      "hash": "f1d788d99bf99521b4099852125650784892f440b0c52771fd094c4ab224f4bc"
     },
     {
       "step": "send the platform share of 0.01 to GAFW…E6JT",
-      "at": "2026-12-24T15:20:02.000Z",
-      "hash": "222ec0c4534629f2172c63806613f60fb692b5b4208b6187075d17298fd476e8"
+      "at": "2026-12-28T19:29:42.000Z",
+      "hash": "4c7228ee691d60bf226c5da6412ae80c0f4ad8493ad19b94c32159b5475702ca"
     },
     {
       "step": "buy TSLA for 100",
-      "at": "2026-12-24T15:20:11.000Z",
-      "hash": "b69731ba5aff80e3fa21674757ae6c8de07266f1218dd2d5cbeeacdcd473a5e1"
+      "at": "2026-12-28T19:29:47.000Z",
+      "hash": "edc1f26ef4f01633c3bf06f41a05c9d1176d7e0de75558a44526355170d0ef62"
     },
     {
       "step": "sell 0.2 TSLA",
-      "at": "2026-12-24T15:20:16.000Z",
-      "hash": "b66fc8bdbdaefd5288a2cc164a799e2b3deb1188690185cb4b83a3fd48732803"
+      "at": "2026-12-28T19:29:52.000Z",
+      "hash": "dde07028363715e3f356dd9bbf2810b8a1c9de29261e92bd0abc5952bbd08f40"
     },
     {
       "step": "borrow 250 against 2 shares, left open over the closure",
-      "at": "2026-12-24T15:20:23.000Z",
-      "hash": "7c18efcd3d44b27126f7516d0e753f919ed24ab9cdcadb4a76cb6ef36ac8adca"
+      "at": "2026-12-28T19:29:57.000Z",
+      "hash": "7807d72dfec93f5f5ec01d520d7bf4095a493abf1e6fb1a35e2ce07f1aad0f50"
     }
   ]
 }

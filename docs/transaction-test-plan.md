@@ -235,11 +235,31 @@ Pinjaman XLM pada jam yang sama, `node ops/xlm-flow.mjs`:
 
 25 Des 2026, commit `a0cbf11`, folder baru hasil `git clone`: `npm ci` berhasil, pemeriksaan tipe tanpa error, 13 tes website dan ops lolos, dan `npm run build -w web` berhasil. Tes dan build kontrak Rust tidak diulang di salinan ini. Website di salinan ini juga tidak dibuka di browser.
 
+## Kontrak terbaru, bursa buka, harga dari GitHub Actions
+
+29 Des 2026, 02:29 WIB, `node ops/live-flow.mjs open`, loan book `CCQNE7WWPJOELFD4IO2YUOGH5AQKUCGAWU77F7MVLD4RVKYKACMBPAHD`. Harganya dikirim oleh [run ini](https://github.com/sabnyyyyyy/afterbel/actions/runs/52348598102), yang menyala sendiri tanpa laptop. Semua langkah lolos, dan kesepuluh hash dicek ulang ke Horizon. Run harga itu baru mulai 00:33 WIB, tiga jam setelah bursa buka.
+
+| Langkah | Bukti |
+|---|---|
+| TSLA 384.19 from 2026-12-28T19:24:59.000Z, market open | Dibaca dari kontrak |
+| get test TSLA | [ec14c835ed…](https://stellar.expert/explorer/testnet/tx/ec14c835ed8fc0ad3b3981d962c022a9fc3a8e8645b8a45cf63cfe6f8df57bab) |
+| get test dollars | [ba83194934…](https://stellar.expert/explorer/testnet/tx/ba83194934149beeada7109e857511eec603ec79400cc02e1f1e6783017afe41) |
+| refused: borrowing above the open-market limit | Ditolak saat simulasi, kode 9 |
+| borrow 306.24 against 2 shares | [3178baa6f8…](https://stellar.expert/explorer/testnet/tx/3178baa6f8a070994bffa7ced343de65e1a7347915f19e417a53791e5ff5bf30) |
+| add 1 share | [8a3d159046…](https://stellar.expert/explorer/testnet/tx/8a3d15904609b9942f8d6fc06c630f4053604054353214b783614485cb0a12a5) |
+| repay 100 | [d6909d360a…](https://stellar.expert/explorer/testnet/tx/d6909d360a18b34f3a514d5f4dc3de18a3a9130773af2b8fc9935cf70417322b) |
+| repay the rest | [f1d788d99b…](https://stellar.expert/explorer/testnet/tx/f1d788d99bf99521b4099852125650784892f440b0c52771fd094c4ab224f4bc) |
+| send the platform share of 0.01 to GAFW…E6JT | [4c7228ee69…](https://stellar.expert/explorer/testnet/tx/4c7228ee691d60bf226c5da6412ae80c0f4ad8493ad19b94c32159b5475702ca) |
+| buy TSLA for 100 | [edc1f26ef4…](https://stellar.expert/explorer/testnet/tx/edc1f26ef4f01633c3bf06f41a05c9d1176d7e0de75558a44526355170d0ef62) |
+| sell 0.2 TSLA | [dde0702836…](https://stellar.expert/explorer/testnet/tx/dde07028363715e3f356dd9bbf2810b8a1c9de29261e92bd0abc5952bbd08f40) |
+| borrow 250 against 2 shares, left open over the closure | [7807d72dfe…](https://stellar.expert/explorer/testnet/tx/7807d72dfec93f5f5ec01d520d7bf4095a493abf1e6fb1a35e2ce07f1aad0f50) |
+
 ## Belum diuji
 
 | Uji | Alasan |
 |---|---|
-| Kontrak terbaru saat bursa buka dengan harga asli | Lolos di kontrak sebelumnya. Bisa diulang mulai Senin 28 Des 21:30 WIB |
+| Pinjaman saham di kontrak terbaru dengan MetaMask | Lolos di kontrak sebelumnya. Di kontrak terbaru baru lewat skrip |
+| Harga otomatis dari GitHub selama satu hari bursa penuh | 28 Des baru mulai tiga jam setelah bursa buka |
 | Wallet selain MetaMask | Belum ada yang dicoba dengan tanda tangan sungguhan |
 | Berkas `.ics` di aplikasi kalender dan penyimpanan di Google Calendar | Baru isi berkas dan tautannya yang diperiksa |
 | Margin call dan likuidasi di pool XLM | Harga asli tidak bisa kita turunkan. Kode kontraknya sama dengan yang lolos di salinan simulasi |

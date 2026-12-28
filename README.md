@@ -222,7 +222,7 @@ Every transaction, including the refused ones, is in [the test record](docs/tran
 | Stock prices | Real quotes from an unofficial Yahoo Finance endpoint, published by one key we control |
 | XLM price | Real, from Reflector's testnet oracle. We cannot change it |
 | Margin calls and liquidations | Real transactions, on a **separate copy with simulated prices** and shorter times |
-| Loan with real stock prices | Tested on 24 December 2026 while the US market was open: borrow, add shares, repay, buy and sell |
+| Loan with real stock prices | Tested on 24 December 2026, and on 28 December on the current contracts, while the US market was open: borrow, add shares, repay, buy and sell |
 | Real wallet | Loans against TSLA and against XLM were opened and repaid with MetaMask. Other wallets are **not tested yet** |
 
 Known limits:
@@ -231,7 +231,7 @@ Known limits:
 - Loan limits and fees are our assumptions. They are not calibrated on price history.
 - If a stock falls faster than loans can be reduced, the reserve pays first and lenders share the rest of the loss.
 - One key sets all stock prices, and its thief could fake them. Real money would need several independent sources. This and other open risks are in the [security review](docs/security-review.md), which was not an independent audit.
-- Stock prices are published by a [GitHub workflow](.github/workflows/prices.yml) while the market is open, and GitHub may start it late. The keeper, which starts margin calls and liquidations, is a [second workflow](.github/workflows/keeper.yml). We ask GitHub to start it every 15 minutes, but from 25 to 28 December it ran about every 4 to 5 hours, and once 7.5 hours passed. Anyone else can make the same calls at any time. XLM loans do not need the publisher.
+- Stock prices are published by a [GitHub workflow](.github/workflows/prices.yml) while the market is open, and GitHub may start it late: on 28 December the first price came three hours after the opening bell. Without a fresh price, new stock loans have to wait. The keeper, which starts margin calls and liquidations, is a [second workflow](.github/workflows/keeper.yml). We ask GitHub to start it every 15 minutes, but from 25 to 28 December it ran about every 4 to 7 hours, and once more than 10 hours passed. Anyone else can make the same calls at any time. XLM loans do not need the publisher.
 - The XLM pool is funded by us and takes no deposits yet. Margin calls and liquidations have not been run on it; its loan contract is the same code that was tested with simulated prices.
 
 ## How to run
